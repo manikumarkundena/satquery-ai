@@ -1,0 +1,32 @@
+[
+  {
+    "file": "/textures/earth/earth_day_2048.jpg",
+    "size_kb": 323.2,
+    "source": "https://unpkg.com/three-globe@2.41.12/example/img/earth-blue-marble.jpg",
+    "license": "NASA Visible Earth Blue Marble Next Generation (Public Domain, via three-globe MIT)"
+  },
+  {
+    "file": "/textures/earth/earth_night_2048.jpg",
+    "size_kb": 148.7,
+    "source": "https://unpkg.com/three-globe@2.41.12/example/img/earth-night.jpg",
+    "license": "NASA Earth Observatory Black Marble 2016 (Public Domain, via three-globe MIT)"
+  },
+  {
+    "file": "/textures/earth/earth_clouds_1024.png",
+    "size_kb": 220.8,
+    "source": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_clouds_1024.png",
+    "license": "NASA Blue Marble Cloud Cover (Public Domain, via three.js MIT)"
+  },
+  {
+    "file": "/textures/earth/earth_normal_2048.jpg",
+    "size_kb": 225.9,
+    "source": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_normal_2048.jpg",
+    "license": "Earth Elevation Normal Map (three.js examples, MIT)"
+  },
+  {
+    "file": "/textures/earth/earth_specular_2048.jpg",
+    "size_kb": 215.9,
+    "source": "https://raw.githubusercontent.com/mrdoob/three.js/dev/examples/textures/planets/earth_specular_2048.jpg",
+    "license": "Earth Ocean Specular Mask (three.js examples, MIT)"
+  }
+]

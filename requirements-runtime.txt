@@ -1,0 +1,18 @@
+# SatQuery AI — Pinned Production Runtime Dependencies
+# For CPU-only Docker builds, install PyTorch CPU wheel first:
+#   pip install --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchvision==0.26.0
+fastapi==0.166.0
+uvicorn==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+psycopg==3.3.10
+psycopg-binary==3.3.10
+httpx==0.29.0
+numpy==2.2.6
+pillow==13.0.0
+pyproj==3.8.0
+rasterio==1.5.2
+shapely==2.2.0
+torch==2.11.0
+torchvision==0.26.0

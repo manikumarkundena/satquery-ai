@@ -1,0 +1,6 @@
+# SatQuery AI — ML Training, Evaluation & Test Dependencies
+-r requirements-runtime.txt
+geopandas==1.2.0
+matplotlib==3.11.2
+opencv-python-headless==5.0.0.93
+pytest==9.2.0

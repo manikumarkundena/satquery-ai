@@ -1,0 +1,189 @@
+{
+  "exp_id": "E1",
+  "run_name": "phase5_e1_sar_unet_e10",
+  "arch": "e1_sar",
+  "parameter_count": 4318632,
+  "device": "cuda",
+  "best_epoch": 9,
+  "best_val_metrics": {
+    "overall_accuracy": 0.755825,
+    "miou": 0.438463,
+    "macro_precision": 0.57197,
+    "macro_recall": 0.539035,
+    "macro_f1": 0.540619,
+    "valid_pixels": 45219840,
+    "ignored_pixels": 0,
+    "total_pixels": 45219840,
+    "classes_with_union_support": 8,
+    "classes_with_gt_support": 8,
+    "per_class": {
+      "Forest": {
+        "class_id": 0,
+        "iou": 0.695128,
+        "precision": 0.790962,
+        "recall": 0.85157,
+        "f1": 0.820148,
+        "support_pixels": 11746159,
+        "support_pct": 25.9757,
+        "predicted_pixels": 12646212
+      },
+      "Shrubland": {
+        "class_id": 1,
+        "iou": 0.138433,
+        "precision": 0.350841,
+        "recall": 0.186101,
+        "f1": 0.243199,
+        "support_pixels": 2281073,
+        "support_pct": 5.0444,
+        "predicted_pixels": 1209980
+      },
+      "Grassland": {
+        "class_id": 2,
+        "iou": 0.439278,
+        "precision": 0.579171,
+        "recall": 0.645222,
+        "f1": 0.610415,
+        "support_pixels": 4937607,
+        "support_pct": 10.9191,
+        "predicted_pixels": 5500709
+      },
+      "Wetlands": {
+        "class_id": 3,
+        "iou": 0.053481,
+        "precision": 0.221068,
+        "recall": 0.065899,
+        "f1": 0.101532,
+        "support_pixels": 1161711,
+        "support_pct": 2.569,
+        "predicted_pixels": 346300
+      },
+      "Croplands": {
+        "class_id": 4,
+        "iou": 0.509403,
+        "precision": 0.633147,
+        "recall": 0.722715,
+        "f1": 0.674973,
+        "support_pixels": 8502365,
+        "support_pct": 18.8023,
+        "predicted_pixels": 9705159
+      },
+      "Urban/Built-up": {
+        "class_id": 5,
+        "iou": 0.646766,
+        "precision": 0.779507,
+        "recall": 0.791583,
+        "f1": 0.785499,
+        "support_pixels": 4878532,
+        "support_pct": 10.7885,
+        "predicted_pixels": 4954115
+      },
+      "Barren": {
+        "class_id": 6,
+        "iou": 0.05503,
+        "precision": 0.233333,
+        "recall": 0.067176,
+        "f1": 0.104319,
+        "support_pixels": 1114505,
+        "support_pct": 2.4646,
+        "predicted_pixels": 320863
+      },
+      "Water": {
+        "class_id": 7,
+        "iou": 0.970181,
+        "precision": 0.987734,
+        "recall": 0.982012,
+        "f1": 0.984865,
+        "support_pixels": 10597888,
+        "support_pct": 23.4364,
+        "predicted_pixels": 10536502
+      }
+    },
+    "confusion_matrix": [
+      [
+        10002677,
+        433286,
+        465189,
+        68393,
+        525001,
+        238214,
+        11004,
+        2395
+      ],
+      [
+        561358,
+        424511,
+        351433,
+        32336,
+        784955,
+        93615,
+        21272,
+        11593
+      ],
+      [
+        928138,
+        7010,
+        3185851,
+        4450,
+        626506,
+        156477,
+        25744,
+        3431
+      ],
+      [
+        247249,
+        55485,
+        77754,
+        76556,
+        559464,
+        103541,
+        18805,
+        22857
+      ],
+      [
+        608795,
+        163296,
+        1071319,
+        80960,
+        6144790,
+        304393,
+        102531,
+        26281
+      ],
+      [
+        201845,
+        30676,
+        238271,
+        38667,
+        468001,
+        3861765,
+        28455,
+        10852
+      ],
+      [
+        84501,
+        95060,
+        87163,
+        12183,
+        536491,
+        172404,
+        74868,
+        51835
+      ],
+      [
+        11649,
+        656,
+        23729,
+        32755,
+        59951,
+        23706,
+        38184,
+        10407258
+      ]
+    ],
+    "val_loss": 1.521952,
+    "inference_ms_per_patch": 30.317
+  },
+  "total_train_sec": 1388.87,
+  "checkpoint_best": "checkpoints/phase5/phase5_e1_sar_unet_e10/best.pt",
+  "test_split_untouched": true
+}

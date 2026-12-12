@@ -1,0 +1,56 @@
+"""SatQuery AI FastAPI application entrypoint."""
+
+from __future__ import annotations
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from backend.api import (
+    routes_analysis,
+    routes_geocode,
+    routes_health,
+    routes_intelligence,
+    routes_jobs,
+    routes_model,
+    routes_multimodal,
+    routes_scenes,
+)
+from backend.core.config import get_settings
+from backend.core.logging import configure_logging
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    configure_logging(settings.log_level)
+
+    app = FastAPI(
+        title=settings.app_name,
+        version=settings.app_version,
+        description=(
+            "Geospatial intelligence API for Sentinel-2 STAC discovery, AOI validation, "
+            "and 13-band U-Net land-cover segmentation."
+        ),
+    )
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    prefix = settings.api_prefix
+    app.include_router(routes_health.router, prefix=prefix)
+    app.include_router(routes_scenes.router, prefix=prefix)
+    app.include_router(routes_analysis.router, prefix=prefix)
+    app.include_router(routes_intelligence.router, prefix=prefix)
+    app.include_router(routes_multimodal.router, prefix=prefix)
+    app.include_router(routes_model.router, prefix=prefix)
+    app.include_router(routes_jobs.router, prefix=prefix)
+    app.include_router(routes_geocode.router, prefix=prefix)
+
+    return app
+
+
+app = create_app()

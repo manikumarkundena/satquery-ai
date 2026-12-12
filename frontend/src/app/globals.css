@@ -1,0 +1,217 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+@theme inline {
+  --font-display: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+  --font-sans: var(--font-sans), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-mono), "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ==========================================================================
+   PROJECT ORBIT — UNIFIED SATQUERY AI DESIGN TOKEN SYSTEM
+   Shared across both the Living Universe landing page and operational workspace.
+   ========================================================================== */
+:root {
+  /* Core Surfaces */
+  --orbit-space: #04070d;
+  --orbit-navy: #0b1420;
+  --orbit-elevated: #142331;
+  --orbit-surface-glass: rgba(11, 20, 32, 0.84);
+
+  /* Accent & Ink */
+  --orbit-cyan: #8bd8f7;
+  --orbit-cyan-dim: rgba(139, 216, 247, 0.16);
+  --orbit-starlight: #eaf2f8;
+  --orbit-muted: #a1b3c5;
+  --orbit-dim: #6f8398;
+  --orbit-border: #263543;
+  --orbit-border-subtle: rgba(139, 216, 247, 0.16);
+
+  /* Semantic Status Tokens */
+  --orbit-success: #69d6a4;
+  --orbit-warning: #e6b86a;
+  --orbit-error: #e87979;
+
+  /* Radii & Motion */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  margin: 0;
+  padding: 0;
+  background-color: var(--orbit-space);
+  color: var(--orbit-starlight);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--orbit-space);
+  color: var(--orbit-starlight);
+}
+
+.font-display {
+  font-family: var(--font-display), "Space Grotesk", system-ui, sans-serif;
+}
+
+/* Purposeful Coordinated Motion */
+@keyframes orbitRevealUp {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes orbitFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes orbitPulseFlow {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes orbitIndeterminate {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.animate-reveal-1 {
+  animation: orbitRevealUp 720ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+.animate-reveal-2 {
+  animation: orbitRevealUp 860ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+.animate-reveal-3 {
+  animation: orbitRevealUp 800ms cubic-bezier(0.22, 1, 0.36, 1) 340ms both;
+}
+.animate-reveal-4 {
+  animation: orbitRevealUp 780ms cubic-bezier(0.22, 1, 0.36, 1) 460ms both;
+}
+.animate-fade-telemetry {
+  animation: orbitFadeIn 960ms ease-out 620ms both;
+}
+.animate-flow-line {
+  stroke-dasharray: 6 10;
+  animation: orbitPulseFlow 2.6s linear infinite;
+}
+.animate-indeterminate-bar {
+  animation: orbitIndeterminate 1.65s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+/* Hairline technical grid */
+.orbital-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(139, 216, 247, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 216, 247, 0.04) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Restrained unified scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(161, 179, 197, 0.24);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 216, 247, 0.42);
+}
+
+/* Accessible focus indicators across every interactive element */
+:focus-visible {
+  outline: 2px solid var(--orbit-cyan);
+  outline-offset: 2px;
+}
+
+/* Reduced motion preference safeguard */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  .animate-reveal-1,
+  .animate-reveal-2,
+  .animate-reveal-3,
+  .animate-reveal-4,
+  .animate-fade-telemetry,
+  .animate-flow-line,
+  .animate-indeterminate-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Unified MapLibre control styling */
+.maplibregl-ctrl-group {
+  background: rgba(11, 20, 32, 0.92) !important;
+  border: 1px solid var(--orbit-border) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.48) !important;
+  backdrop-filter: blur(8px);
+}
+.maplibregl-ctrl-group button {
+  color: var(--orbit-starlight) !important;
+}
+.maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--orbit-border) !important;
+}
+.maplibregl-ctrl-group button:hover {
+  background-color: rgba(139, 216, 247, 0.14) !important;
+}
+.maplibregl-ctrl-icon {
+  filter: invert(0.92);
+}
+.maplibregl-ctrl-scale {
+  background: rgba(11, 20, 32, 0.9) !important;
+  border-color: rgba(139, 216, 247, 0.45) !important;
+  color: var(--orbit-starlight) !important;
+  font-size: 11px !important;
+  font-family: var(--font-mono), monospace !important;
+}
+.maplibregl-ctrl-attrib {
+  background: rgba(4, 7, 13, 0.8) !important;
+  color: var(--orbit-muted) !important;
+  font-size: 10px !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: var(--orbit-starlight) !important;
+}

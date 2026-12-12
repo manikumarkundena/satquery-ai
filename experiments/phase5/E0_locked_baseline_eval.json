@@ -1,0 +1,360 @@
+{
+  "model": "E0_locked_unet_ms13_wce_dice_e10",
+  "parameters": 4321512,
+  "n_full_val": 986,
+  "n_val_select": 690,
+  "infer_ms_per_patch": 17.665,
+  "eval_peak_vram_mb": 650.0,
+  "val_select_690": {
+    "overall_accuracy": 0.825847,
+    "miou": 0.57716,
+    "macro_precision": 0.697568,
+    "macro_recall": 0.705886,
+    "macro_f1": 0.698834,
+    "valid_pixels": 45219840,
+    "ignored_pixels": 0,
+    "total_pixels": 45219840,
+    "classes_with_union_support": 8,
+    "classes_with_gt_support": 8,
+    "per_class": {
+      "Forest": {
+        "class_id": 0,
+        "iou": 0.796226,
+        "precision": 0.913424,
+        "recall": 0.861221,
+        "f1": 0.886554,
+        "support_pixels": 11746159,
+        "support_pct": 25.9757,
+        "predicted_pixels": 11074857
+      },
+      "Shrubland": {
+        "class_id": 1,
+        "iou": 0.364171,
+        "precision": 0.48062,
+        "recall": 0.600485,
+        "f1": 0.533908,
+        "support_pixels": 2281073,
+        "support_pct": 5.0444,
+        "predicted_pixels": 2849965
+      },
+      "Grassland": {
+        "class_id": 2,
+        "iou": 0.594194,
+        "precision": 0.710934,
+        "recall": 0.783483,
+        "f1": 0.745447,
+        "support_pixels": 4937607,
+        "support_pct": 10.9191,
+        "predicted_pixels": 5441473
+      },
+      "Wetlands": {
+        "class_id": 3,
+        "iou": 0.263413,
+        "precision": 0.37651,
+        "recall": 0.467214,
+        "f1": 0.416986,
+        "support_pixels": 1161711,
+        "support_pct": 2.569,
+        "predicted_pixels": 1441578
+      },
+      "Croplands": {
+        "class_id": 4,
+        "iou": 0.626749,
+        "precision": 0.781015,
+        "recall": 0.760371,
+        "f1": 0.770554,
+        "support_pixels": 8502365,
+        "support_pct": 18.8023,
+        "predicted_pixels": 8277626
+      },
+      "Urban/Built-up": {
+        "class_id": 5,
+        "iou": 0.745595,
+        "precision": 0.864009,
+        "recall": 0.844726,
+        "f1": 0.854259,
+        "support_pixels": 4878532,
+        "support_pct": 10.7885,
+        "predicted_pixels": 4769648
+      },
+      "Barren": {
+        "class_id": 6,
+        "iou": 0.243098,
+        "precision": 0.45939,
+        "recall": 0.340511,
+        "f1": 0.391117,
+        "support_pixels": 1114505,
+        "support_pct": 2.4646,
+        "predicted_pixels": 826098
+      },
+      "Water": {
+        "class_id": 7,
+        "iou": 0.983832,
+        "precision": 0.99464,
+        "recall": 0.989075,
+        "f1": 0.99185,
+        "support_pixels": 10597888,
+        "support_pct": 23.4364,
+        "predicted_pixels": 10538595
+      }
+    },
+    "confusion_matrix": [
+      [
+        10116035,
+        299560,
+        700561,
+        439603,
+        108516,
+        79111,
+        2078,
+        695
+      ],
+      [
+        274308,
+        1369751,
+        119348,
+        71682,
+        363419,
+        47008,
+        34221,
+        1336
+      ],
+      [
+        276796,
+        233128,
+        3868529,
+        6080,
+        461167,
+        79074,
+        12819,
+        14
+      ],
+      [
+        85819,
+        221619,
+        58101,
+        542768,
+        193635,
+        40848,
+        7478,
+        11443
+      ],
+      [
+        202491,
+        434199,
+        617385,
+        280921,
+        6464948,
+        221199,
+        261608,
+        19614
+      ],
+      [
+        53582,
+        46914,
+        72560,
+        61373,
+        387490,
+        4121021,
+        126168,
+        9424
+      ],
+      [
+        35281,
+        244116,
+        4063,
+        8720,
+        260206,
+        168659,
+        379501,
+        13959
+      ],
+      [
+        30545,
+        678,
+        926,
+        30431,
+        38245,
+        12728,
+        2225,
+        10482110
+      ]
+    ]
+  },
+  "val_full_986": {
+    "overall_accuracy": 0.826505,
+    "miou": 0.580124,
+    "macro_precision": 0.700547,
+    "macro_recall": 0.711169,
+    "macro_f1": 0.703295,
+    "valid_pixels": 64618496,
+    "ignored_pixels": 0,
+    "total_pixels": 64618496,
+    "classes_with_union_support": 8,
+    "classes_with_gt_support": 8,
+    "per_class": {
+      "Forest": {
+        "class_id": 0,
+        "iou": 0.795834,
+        "precision": 0.914338,
+        "recall": 0.859952,
+        "f1": 0.886311,
+        "support_pixels": 16695703,
+        "support_pct": 25.8373,
+        "predicted_pixels": 15702619
+      },
+      "Shrubland": {
+        "class_id": 1,
+        "iou": 0.359382,
+        "precision": 0.47679,
+        "recall": 0.593403,
+        "f1": 0.528743,
+        "support_pixels": 3126891,
+        "support_pct": 4.839,
+        "predicted_pixels": 3891663
+      },
+      "Grassland": {
+        "class_id": 2,
+        "iou": 0.591189,
+        "precision": 0.708031,
+        "recall": 0.781775,
+        "f1": 0.743078,
+        "support_pixels": 6917692,
+        "support_pct": 10.7054,
+        "predicted_pixels": 7638201
+      },
+      "Wetlands": {
+        "class_id": 3,
+        "iou": 0.282232,
+        "precision": 0.397918,
+        "recall": 0.492586,
+        "f1": 0.44022,
+        "support_pixels": 1685215,
+        "support_pct": 2.6079,
+        "predicted_pixels": 2086141
+      },
+      "Croplands": {
+        "class_id": 4,
+        "iou": 0.628066,
+        "precision": 0.781565,
+        "recall": 0.761786,
+        "f1": 0.771549,
+        "support_pixels": 12378624,
+        "support_pct": 19.1565,
+        "predicted_pixels": 12065366
+      },
+      "Urban/Built-up": {
+        "class_id": 5,
+        "iou": 0.740103,
+        "precision": 0.859591,
+        "recall": 0.841879,
+        "f1": 0.850643,
+        "support_pixels": 6944958,
+        "support_pct": 10.7476,
+        "predicted_pixels": 6801855
+      },
+      "Barren": {
+        "class_id": 6,
+        "iou": 0.261446,
+        "precision": 0.471978,
+        "recall": 0.36953,
+        "f1": 0.414518,
+        "support_pixels": 1607368,
+        "support_pct": 2.4875,
+        "predicted_pixels": 1258469
+      },
+      "Water": {
+        "class_id": 7,
+        "iou": 0.982741,
+        "precision": 0.994165,
+        "recall": 0.988442,
+        "f1": 0.991295,
+        "support_pixels": 15262045,
+        "support_pct": 23.6187,
+        "predicted_pixels": 15174182
+      }
+    },
+    "confusion_matrix": [
+      [
+        14357499,
+        465260,
+        1001639,
+        585235,
+        157280,
+        125744,
+        2091,
+        955
+      ],
+      [
+        357854,
+        1855507,
+        151938,
+        118348,
+        536278,
+        58730,
+        46801,
+        1435
+      ],
+      [
+        391458,
+        342074,
+        5408082,
+        8216,
+        651024,
+        98486,
+        18327,
+        25
+      ],
+      [
+        118032,
+        311411,
+        70296,
+        830113,
+        280139,
+        51403,
+        8712,
+        15109
+      ],
+      [
+        320466,
+        597026,
+        899352,
+        399108,
+        9429864,
+        313359,
+        383538,
+        35911
+      ],
+      [
+        77949,
+        64233,
+        100412,
+        84931,
+        551996,
+        5846815,
+        202426,
+        16196
+      ],
+      [
+        38617,
+        254916,
+        5497,
+        11092,
+        404089,
+        280278,
+        593970,
+        18909
+      ],
+      [
+        40744,
+        1236,
+        985,
+        49098,
+        54696,
+        27040,
+        2604,
+        15085642
+      ]
+    ]
+  }
+}

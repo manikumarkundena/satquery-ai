@@ -1,0 +1,36 @@
+"""Dataset specifications, downloaders, and inspection utilities."""
+
+from ml.datasets.dfc2020_spec import (
+    CLASS_COLORS_HEX,
+    CLASS_NAMES,
+    COPERNICUS_BENCH_DFC2020_URL,
+    COPERNICUS_BENCH_DFC2020_SHA256,
+    COPERNICUS_BENCH_DFC2020_SIZE_BYTES,
+    IGNORE_INDEX,
+    NUM_CLASSES,
+    RAW_CLASS_NAMES,
+    RAW_TO_TRAIN_CLASS_MAP,
+    S2_BAND_NAMES,
+    S2_RGB_BANDS,
+    S2_RGB_INDICES,
+    SPLIT_FILES,
+    map_dfc2020_mask,
+)
+
+__all__ = [
+    "CLASS_COLORS_HEX",
+    "CLASS_NAMES",
+    "COPERNICUS_BENCH_DFC2020_SHA256",
+    "COPERNICUS_BENCH_DFC2020_SIZE_BYTES",
+    "COPERNICUS_BENCH_DFC2020_URL",
+    "IGNORE_INDEX",
+    "NUM_CLASSES",
+    "RAW_CLASS_NAMES",
+    "RAW_TO_TRAIN_CLASS_MAP",
+    "S2_BAND_NAMES",
+    "S2_RGB_BANDS",
+    "S2_RGB_INDICES",
+    "SPLIT_FILES",
+    "map_dfc2020_mask",
+]
+

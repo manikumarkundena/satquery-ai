@@ -1,0 +1,766 @@
+{
+  "dataset_dir": "data/raw/dfc2020/dfc2020_s1s2",
+  "manifest_integrity": {
+    "official_counts": {
+      "train": 3156,
+      "val": 986,
+      "test": 986
+    },
+    "expected_official_counts": {
+      "train": 3156,
+      "val": 986,
+      "test": 986
+    },
+    "matches_expected_counts": true,
+    "internal_duplicate_filenames": {
+      "train": 0,
+      "val": 0,
+      "test": 0
+    },
+    "cross_split_filename_overlaps": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "has_filename_leakage": false
+  },
+  "leakage_checks": {
+    "cross_split_filename_overlaps": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "cross_split_sha256_duplicates": {
+      "train_val": 0,
+      "train_test": 0,
+      "val_test": 0
+    },
+    "has_content_leakage": false,
+    "geospatial_overlap": {
+      "cross_split_bbox_intersections": {
+        "train_val": 0,
+        "train_test": 0,
+        "val_test": 0
+      },
+      "has_spatial_overlap": false
+    },
+    "georeferencing_note": "All inspected patches carry stripped pixel-grid transforms (EPSG:4326, res=(1,1), bounds=[0,256]); spatial distance between official Copernicus-Bench splits cannot be derived from TIFF headers."
+  },
+  "splits": {
+    "train": {
+      "official_manifest_count": 3156,
+      "inspected_local_pairs": 3156,
+      "missing_local_pairs": 0,
+      "s2_shapes": {
+        "(13, 256, 256)": 3156
+      },
+      "s2_dtypes": {
+        "uint16": 3156
+      },
+      "dfc_shapes": {
+        "(256, 256)": 3156
+      },
+      "dfc_dtypes": {
+        "int32": 3156
+      },
+      "crs_counts": {
+        "EPSG:4326": 3156
+      },
+      "crs_mismatch_count": 0,
+      "transform_mismatch_count": 0,
+      "bounds_mismatch_count": 0,
+      "spatial_shape_mismatch_count": 0,
+      "s2_nodata_values": {
+        "None": 3156
+      },
+      "dfc_nodata_values": {
+        "None": 3156
+      },
+      "dummy_pixel_transform_count": 3156,
+      "real_georeferenced_transform_count": 0,
+      "unexpected_raw_labels": [],
+      "band_stats": {
+        "pixel_count_per_band": 206831616,
+        "nan_or_inf_count": 0,
+        "bands": {
+          "B01": {
+            "min": 567.0,
+            "max": 10100.0,
+            "mean_dn": 1235.504,
+            "std_dn": 196.061,
+            "mean_scaled_10k": 0.12355,
+            "std_scaled_10k": 0.01961,
+            "pct_above_10000": 0.0
+          },
+          "B02": {
+            "min": 1.0,
+            "max": 21955.0,
+            "mean_dn": 999.143,
+            "std_dn": 262.892,
+            "mean_scaled_10k": 0.09991,
+            "std_scaled_10k": 0.02629,
+            "pct_above_10000": 0.0002
+          },
+          "B03": {
+            "min": 1.0,
+            "max": 19507.0,
+            "mean_dn": 906.163,
+            "std_dn": 302.08,
+            "mean_scaled_10k": 0.09062,
+            "std_scaled_10k": 0.03021,
+            "pct_above_10000": 0.0002
+          },
+          "B04": {
+            "min": 1.0,
+            "max": 23186.0,
+            "mean_dn": 758.772,
+            "std_dn": 460.801,
+            "mean_scaled_10k": 0.07588,
+            "std_scaled_10k": 0.04608,
+            "pct_above_10000": 0.0003
+          },
+          "B05": {
+            "min": 1.0,
+            "max": 21863.0,
+            "mean_dn": 974.494,
+            "std_dn": 479.276,
+            "mean_scaled_10k": 0.09745,
+            "std_scaled_10k": 0.04793,
+            "pct_above_10000": 0.0002
+          },
+          "B06": {
+            "min": 1.0,
+            "max": 26554.0,
+            "mean_dn": 1635.785,
+            "std_dn": 877.861,
+            "mean_scaled_10k": 0.16358,
+            "std_scaled_10k": 0.08779,
+            "pct_above_10000": 0.0003
+          },
+          "B07": {
+            "min": 38.0,
+            "max": 28001.0,
+            "mean_dn": 1923.184,
+            "std_dn": 1104.243,
+            "mean_scaled_10k": 0.19232,
+            "std_scaled_10k": 0.11042,
+            "pct_above_10000": 0.0003
+          },
+          "B08": {
+            "min": 37.0,
+            "max": 25086.0,
+            "mean_dn": 1884.451,
+            "std_dn": 1124.69,
+            "mean_scaled_10k": 0.18845,
+            "std_scaled_10k": 0.11247,
+            "pct_above_10000": 0.0005
+          },
+          "B8A": {
+            "min": 1.0,
+            "max": 28002.0,
+            "mean_dn": 2097.232,
+            "std_dn": 1232.936,
+            "mean_scaled_10k": 0.20972,
+            "std_scaled_10k": 0.12329,
+            "pct_above_10000": 0.0004
+          },
+          "B09": {
+            "min": 1.0,
+            "max": 11948.0,
+            "mean_dn": 716.265,
+            "std_dn": 512.131,
+            "mean_scaled_10k": 0.07163,
+            "std_scaled_10k": 0.05121,
+            "pct_above_10000": 0.0
+          },
+          "B10": {
+            "min": 1.0,
+            "max": 1423.0,
+            "mean_dn": 11.277,
+            "std_dn": 7.129,
+            "mean_scaled_10k": 0.00113,
+            "std_scaled_10k": 0.00071,
+            "pct_above_10000": 0.0
+          },
+          "B11": {
+            "min": 3.0,
+            "max": 16501.0,
+            "mean_dn": 1431.38,
+            "std_dn": 954.792,
+            "mean_scaled_10k": 0.14314,
+            "std_scaled_10k": 0.09548,
+            "pct_above_10000": 0.0006
+          },
+          "B12": {
+            "min": 1.0,
+            "max": 16278.0,
+            "mean_dn": 888.411,
+            "std_dn": 727.001,
+            "mean_scaled_10k": 0.08884,
+            "std_scaled_10k": 0.0727,
+            "pct_above_10000": 0.0007
+          }
+        }
+      },
+      "raw_label_distribution": {
+        "1:Forest": {
+          "pixels": 53100710,
+          "pct": 25.6734
+        },
+        "2:Shrubland": {
+          "pixels": 12279904,
+          "pct": 5.9372
+        },
+        "4:Grassland": {
+          "pixels": 20697363,
+          "pct": 10.0069
+        },
+        "5:Wetlands": {
+          "pixels": 3985730,
+          "pct": 1.927
+        },
+        "6:Croplands": {
+          "pixels": 41595494,
+          "pct": 20.1108
+        },
+        "7:Urban/Built-up": {
+          "pixels": 22155753,
+          "pct": 10.712
+        },
+        "9:Barren": {
+          "pixels": 5389696,
+          "pct": 2.6058
+        },
+        "10:Water": {
+          "pixels": 47626966,
+          "pct": 23.0269
+        }
+      },
+      "mapped_8class_distribution": {
+        "Forest": {
+          "train_id": 0,
+          "pixels": 53100710,
+          "pct_of_valid": 25.6734
+        },
+        "Shrubland": {
+          "train_id": 1,
+          "pixels": 12279904,
+          "pct_of_valid": 5.9372
+        },
+        "Grassland": {
+          "train_id": 2,
+          "pixels": 20697363,
+          "pct_of_valid": 10.0069
+        },
+        "Wetlands": {
+          "train_id": 3,
+          "pixels": 3985730,
+          "pct_of_valid": 1.927
+        },
+        "Croplands": {
+          "train_id": 4,
+          "pixels": 41595494,
+          "pct_of_valid": 20.1108
+        },
+        "Urban/Built-up": {
+          "train_id": 5,
+          "pixels": 22155753,
+          "pct_of_valid": 10.712
+        },
+        "Barren": {
+          "train_id": 6,
+          "pixels": 5389696,
+          "pct_of_valid": 2.6058
+        },
+        "Water": {
+          "train_id": 7,
+          "pixels": 47626966,
+          "pct_of_valid": 23.0269
+        },
+        "Ignored(255)": {
+          "train_id": 255,
+          "pixels": 0,
+          "pct_of_total": 0.0
+        }
+      },
+      "anomalies": []
+    },
+    "val": {
+      "official_manifest_count": 986,
+      "inspected_local_pairs": 986,
+      "missing_local_pairs": 0,
+      "s2_shapes": {
+        "(13, 256, 256)": 986
+      },
+      "s2_dtypes": {
+        "uint16": 986
+      },
+      "dfc_shapes": {
+        "(256, 256)": 986
+      },
+      "dfc_dtypes": {
+        "int32": 986
+      },
+      "crs_counts": {
+        "EPSG:4326": 986
+      },
+      "crs_mismatch_count": 0,
+      "transform_mismatch_count": 0,
+      "bounds_mismatch_count": 0,
+      "spatial_shape_mismatch_count": 0,
+      "s2_nodata_values": {
+        "None": 986
+      },
+      "dfc_nodata_values": {
+        "None": 986
+      },
+      "dummy_pixel_transform_count": 986,
+      "real_georeferenced_transform_count": 0,
+      "unexpected_raw_labels": [],
+      "band_stats": {
+        "pixel_count_per_band": 64618496,
+        "nan_or_inf_count": 0,
+        "bands": {
+          "B01": {
+            "min": 806.0,
+            "max": 5767.0,
+            "mean_dn": 1233.555,
+            "std_dn": 188.465,
+            "mean_scaled_10k": 0.12336,
+            "std_scaled_10k": 0.01885,
+            "pct_above_10000": 0.0
+          },
+          "B02": {
+            "min": 1.0,
+            "max": 21547.0,
+            "mean_dn": 994.88,
+            "std_dn": 254.579,
+            "mean_scaled_10k": 0.09949,
+            "std_scaled_10k": 0.02546,
+            "pct_above_10000": 0.0001
+          },
+          "B03": {
+            "min": 1.0,
+            "max": 21768.0,
+            "mean_dn": 900.083,
+            "std_dn": 293.947,
+            "mean_scaled_10k": 0.09001,
+            "std_scaled_10k": 0.02939,
+            "pct_above_10000": 0.0001
+          },
+          "B04": {
+            "min": 1.0,
+            "max": 24462.0,
+            "mean_dn": 748.466,
+            "std_dn": 448.032,
+            "mean_scaled_10k": 0.07485,
+            "std_scaled_10k": 0.0448,
+            "pct_above_10000": 0.0002
+          },
+          "B05": {
+            "min": 1.0,
+            "max": 17173.0,
+            "mean_dn": 965.97,
+            "std_dn": 464.97,
+            "mean_scaled_10k": 0.0966,
+            "std_scaled_10k": 0.0465,
+            "pct_above_10000": 0.0001
+          },
+          "B06": {
+            "min": 82.0,
+            "max": 18251.0,
+            "mean_dn": 1637.135,
+            "std_dn": 875.101,
+            "mean_scaled_10k": 0.16371,
+            "std_scaled_10k": 0.08751,
+            "pct_above_10000": 0.0001
+          },
+          "B07": {
+            "min": 36.0,
+            "max": 20222.0,
+            "mean_dn": 1925.256,
+            "std_dn": 1102.279,
+            "mean_scaled_10k": 0.19253,
+            "std_scaled_10k": 0.11023,
+            "pct_above_10000": 0.0002
+          },
+          "B08": {
+            "min": 2.0,
+            "max": 24258.0,
+            "mean_dn": 1884.458,
+            "std_dn": 1123.188,
+            "mean_scaled_10k": 0.18845,
+            "std_scaled_10k": 0.11232,
+            "pct_above_10000": 0.0003
+          },
+          "B8A": {
+            "min": 1.0,
+            "max": 25131.0,
+            "mean_dn": 2096.589,
+            "std_dn": 1231.291,
+            "mean_scaled_10k": 0.20966,
+            "std_scaled_10k": 0.12313,
+            "pct_above_10000": 0.0002
+          },
+          "B09": {
+            "min": 14.0,
+            "max": 3170.0,
+            "mean_dn": 709.928,
+            "std_dn": 510.177,
+            "mean_scaled_10k": 0.07099,
+            "std_scaled_10k": 0.05102,
+            "pct_above_10000": 0.0
+          },
+          "B10": {
+            "min": 1.0,
+            "max": 672.0,
+            "mean_dn": 11.045,
+            "std_dn": 6.571,
+            "mean_scaled_10k": 0.0011,
+            "std_scaled_10k": 0.00066,
+            "pct_above_10000": 0.0
+          },
+          "B11": {
+            "min": 1.0,
+            "max": 16160.0,
+            "mean_dn": 1403.646,
+            "std_dn": 930.828,
+            "mean_scaled_10k": 0.14036,
+            "std_scaled_10k": 0.09308,
+            "pct_above_10000": 0.0005
+          },
+          "B12": {
+            "min": 1.0,
+            "max": 16914.0,
+            "mean_dn": 866.229,
+            "std_dn": 703.964,
+            "mean_scaled_10k": 0.08662,
+            "std_scaled_10k": 0.0704,
+            "pct_above_10000": 0.0009
+          }
+        }
+      },
+      "raw_label_distribution": {
+        "1:Forest": {
+          "pixels": 16695703,
+          "pct": 25.8373
+        },
+        "2:Shrubland": {
+          "pixels": 3126891,
+          "pct": 4.839
+        },
+        "4:Grassland": {
+          "pixels": 6917692,
+          "pct": 10.7054
+        },
+        "5:Wetlands": {
+          "pixels": 1685215,
+          "pct": 2.6079
+        },
+        "6:Croplands": {
+          "pixels": 12378624,
+          "pct": 19.1565
+        },
+        "7:Urban/Built-up": {
+          "pixels": 6944958,
+          "pct": 10.7476
+        },
+        "9:Barren": {
+          "pixels": 1607368,
+          "pct": 2.4875
+        },
+        "10:Water": {
+          "pixels": 15262045,
+          "pct": 23.6187
+        }
+      },
+      "mapped_8class_distribution": {
+        "Forest": {
+          "train_id": 0,
+          "pixels": 16695703,
+          "pct_of_valid": 25.8373
+        },
+        "Shrubland": {
+          "train_id": 1,
+          "pixels": 3126891,
+          "pct_of_valid": 4.839
+        },
+        "Grassland": {
+          "train_id": 2,
+          "pixels": 6917692,
+          "pct_of_valid": 10.7054
+        },
+        "Wetlands": {
+          "train_id": 3,
+          "pixels": 1685215,
+          "pct_of_valid": 2.6079
+        },
+        "Croplands": {
+          "train_id": 4,
+          "pixels": 12378624,
+          "pct_of_valid": 19.1565
+        },
+        "Urban/Built-up": {
+          "train_id": 5,
+          "pixels": 6944958,
+          "pct_of_valid": 10.7476
+        },
+        "Barren": {
+          "train_id": 6,
+          "pixels": 1607368,
+          "pct_of_valid": 2.4875
+        },
+        "Water": {
+          "train_id": 7,
+          "pixels": 15262045,
+          "pct_of_valid": 23.6187
+        },
+        "Ignored(255)": {
+          "train_id": 255,
+          "pixels": 0,
+          "pct_of_total": 0.0
+        }
+      },
+      "anomalies": []
+    },
+    "test": {
+      "official_manifest_count": 986,
+      "inspected_local_pairs": 986,
+      "missing_local_pairs": 0,
+      "s2_shapes": {
+        "(13, 256, 256)": 986
+      },
+      "s2_dtypes": {
+        "uint16": 986
+      },
+      "dfc_shapes": {
+        "(256, 256)": 986
+      },
+      "dfc_dtypes": {
+        "int32": 986
+      },
+      "crs_counts": {
+        "EPSG:4326": 986
+      },
+      "crs_mismatch_count": 0,
+      "transform_mismatch_count": 0,
+      "bounds_mismatch_count": 0,
+      "spatial_shape_mismatch_count": 0,
+      "s2_nodata_values": {
+        "None": 986
+      },
+      "dfc_nodata_values": {
+        "None": 986
+      },
+      "dummy_pixel_transform_count": 986,
+      "real_georeferenced_transform_count": 0,
+      "unexpected_raw_labels": [],
+      "band_stats": {
+        "pixel_count_per_band": 64618496,
+        "nan_or_inf_count": 0,
+        "bands": {
+          "B01": {
+            "min": 787.0,
+            "max": 12654.0,
+            "mean_dn": 1233.846,
+            "std_dn": 194.49,
+            "mean_scaled_10k": 0.12338,
+            "std_scaled_10k": 0.01945,
+            "pct_above_10000": 0.0001
+          },
+          "B02": {
+            "min": 1.0,
+            "max": 23949.0,
+            "mean_dn": 995.481,
+            "std_dn": 259.31,
+            "mean_scaled_10k": 0.09955,
+            "std_scaled_10k": 0.02593,
+            "pct_above_10000": 0.0003
+          },
+          "B03": {
+            "min": 1.0,
+            "max": 23308.0,
+            "mean_dn": 899.388,
+            "std_dn": 299.856,
+            "mean_scaled_10k": 0.08994,
+            "std_scaled_10k": 0.02999,
+            "pct_above_10000": 0.0003
+          },
+          "B04": {
+            "min": 1.0,
+            "max": 26157.0,
+            "mean_dn": 748.674,
+            "std_dn": 452.299,
+            "mean_scaled_10k": 0.07487,
+            "std_scaled_10k": 0.04523,
+            "pct_above_10000": 0.0004
+          },
+          "B05": {
+            "min": 1.0,
+            "max": 21238.0,
+            "mean_dn": 955.385,
+            "std_dn": 474.877,
+            "mean_scaled_10k": 0.09554,
+            "std_scaled_10k": 0.04749,
+            "pct_above_10000": 0.0003
+          },
+          "B06": {
+            "min": 100.0,
+            "max": 24242.0,
+            "mean_dn": 1593.508,
+            "std_dn": 871.093,
+            "mean_scaled_10k": 0.15935,
+            "std_scaled_10k": 0.08711,
+            "pct_above_10000": 0.0003
+          },
+          "B07": {
+            "min": 1.0,
+            "max": 28000.0,
+            "mean_dn": 1870.596,
+            "std_dn": 1090.665,
+            "mean_scaled_10k": 0.18706,
+            "std_scaled_10k": 0.10907,
+            "pct_above_10000": 0.0004
+          },
+          "B08": {
+            "min": 1.0,
+            "max": 25018.0,
+            "mean_dn": 1829.841,
+            "std_dn": 1111.969,
+            "mean_scaled_10k": 0.18298,
+            "std_scaled_10k": 0.1112,
+            "pct_above_10000": 0.0005
+          },
+          "B8A": {
+            "min": 1.0,
+            "max": 28003.0,
+            "mean_dn": 2040.026,
+            "std_dn": 1220.404,
+            "mean_scaled_10k": 0.204,
+            "std_scaled_10k": 0.12204,
+            "pct_above_10000": 0.0004
+          },
+          "B09": {
+            "min": 20.0,
+            "max": 12719.0,
+            "mean_dn": 691.966,
+            "std_dn": 506.777,
+            "mean_scaled_10k": 0.0692,
+            "std_scaled_10k": 0.05068,
+            "pct_above_10000": 0.0001
+          },
+          "B10": {
+            "min": 1.0,
+            "max": 1125.0,
+            "mean_dn": 11.133,
+            "std_dn": 6.502,
+            "mean_scaled_10k": 0.00111,
+            "std_scaled_10k": 0.00065,
+            "pct_above_10000": 0.0
+          },
+          "B11": {
+            "min": 3.0,
+            "max": 16364.0,
+            "mean_dn": 1394.897,
+            "std_dn": 947.335,
+            "mean_scaled_10k": 0.13949,
+            "std_scaled_10k": 0.09473,
+            "pct_above_10000": 0.0006
+          },
+          "B12": {
+            "min": 1.0,
+            "max": 17807.0,
+            "mean_dn": 863.038,
+            "std_dn": 713.29,
+            "mean_scaled_10k": 0.0863,
+            "std_scaled_10k": 0.07133,
+            "pct_above_10000": 0.0008
+          }
+        }
+      },
+      "raw_label_distribution": {
+        "1:Forest": {
+          "pixels": 16386597,
+          "pct": 25.359
+        },
+        "2:Shrubland": {
+          "pixels": 4509401,
+          "pct": 6.9785
+        },
+        "4:Grassland": {
+          "pixels": 6429310,
+          "pct": 9.9496
+        },
+        "5:Wetlands": {
+          "pixels": 1365295,
+          "pct": 2.1129
+        },
+        "6:Croplands": {
+          "pixels": 11685159,
+          "pct": 18.0833
+        },
+        "7:Urban/Built-up": {
+          "pixels": 6950043,
+          "pct": 10.7555
+        },
+        "9:Barren": {
+          "pixels": 1764701,
+          "pct": 2.731
+        },
+        "10:Water": {
+          "pixels": 15527990,
+          "pct": 24.0303
+        }
+      },
+      "mapped_8class_distribution": {
+        "Forest": {
+          "train_id": 0,
+          "pixels": 16386597,
+          "pct_of_valid": 25.359
+        },
+        "Shrubland": {
+          "train_id": 1,
+          "pixels": 4509401,
+          "pct_of_valid": 6.9785
+        },
+        "Grassland": {
+          "train_id": 2,
+          "pixels": 6429310,
+          "pct_of_valid": 9.9496
+        },
+        "Wetlands": {
+          "train_id": 3,
+          "pixels": 1365295,
+          "pct_of_valid": 2.1129
+        },
+        "Croplands": {
+          "train_id": 4,
+          "pixels": 11685159,
+          "pct_of_valid": 18.0833
+        },
+        "Urban/Built-up": {
+          "train_id": 5,
+          "pixels": 6950043,
+          "pct_of_valid": 10.7555
+        },
+        "Barren": {
+          "train_id": 6,
+          "pixels": 1764701,
+          "pct_of_valid": 2.731
+        },
+        "Water": {
+          "train_id": 7,
+          "pixels": 15527990,
+          "pct_of_valid": 24.0303
+        },
+        "Ignored(255)": {
+          "train_id": 255,
+          "pixels": 0,
+          "pct_of_total": 0.0
+        }
+      },
+      "anomalies": []
+    }
+  },
+  "preview_image": "experiments/dfc2020_sample_preview.png"
+}
