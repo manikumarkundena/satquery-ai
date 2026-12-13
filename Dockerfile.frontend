@@ -1,0 +1,26 @@
+# SatQuery AI — Production Frontend Image
+FROM node:20-alpine AS builder
+
+WORKDIR /app/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+ARG NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8000
+ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL
+RUN npm run build
+
+FROM node:20-alpine AS runner
+WORKDIR /app/frontend
+ENV NODE_ENV=production
+
+RUN addgroup -S satquery && adduser -S satquery -G satquery
+COPY --from=builder --chown=satquery:satquery /app/frontend ./
+
+USER satquery
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+    CMD wget -qO- http://127.0.0.1:3000/ >/dev/null || exit 1
+
+CMD ["npm", "run", "start"]

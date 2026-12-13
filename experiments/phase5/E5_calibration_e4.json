@@ -1,0 +1,1007 @@
+{
+  "exp_id": "E4",
+  "arch": "e4_gated_dual",
+  "checkpoint": "checkpoints/phase5/phase5_e4_gated_dual_dropout_e10/best.pt",
+  "val_cal_manifest": "data/processed/dfc2020/manifests/dfc-val-cal-296.csv",
+  "num_patches": 296,
+  "num_oof_folds": 4,
+  "learned_fold_temperatures": [
+    0.8811,
+    0.8643,
+    0.8801,
+    0.8762
+  ],
+  "methods": {
+    "uncalibrated": {
+      "method": "uncalibrated",
+      "num_pixels": 4849664,
+      "ece_15bin": 0.01733,
+      "nll": 0.42524,
+      "brier_score": 0.21631,
+      "mean_confidence": 0.82793,
+      "overall_accuracy": 0.84526,
+      "reliability_bins": [
+        {
+          "bin": 0,
+          "low": 0.0,
+          "high": 0.0667,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin": 1,
+          "low": 0.0667,
+          "high": 0.1333,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin": 2,
+          "low": 0.1333,
+          "high": 0.2,
+          "count": 111,
+          "avg_conf": 0.1889,
+          "avg_acc": 0.17117
+        },
+        {
+          "bin": 3,
+          "low": 0.2,
+          "high": 0.2667,
+          "count": 6093,
+          "avg_conf": 0.24766,
+          "avg_acc": 0.28262
+        },
+        {
+          "bin": 4,
+          "low": 0.2667,
+          "high": 0.3333,
+          "count": 46621,
+          "avg_conf": 0.30909,
+          "avg_acc": 0.33032
+        },
+        {
+          "bin": 5,
+          "low": 0.3333,
+          "high": 0.4,
+          "count": 142749,
+          "avg_conf": 0.36991,
+          "avg_acc": 0.40518
+        },
+        {
+          "bin": 6,
+          "low": 0.4,
+          "high": 0.4667,
+          "count": 202695,
+          "avg_conf": 0.4349,
+          "avg_acc": 0.48035
+        },
+        {
+          "bin": 7,
+          "low": 0.4667,
+          "high": 0.5333,
+          "count": 259213,
+          "avg_conf": 0.50058,
+          "avg_acc": 0.53571
+        },
+        {
+          "bin": 8,
+          "low": 0.5333,
+          "high": 0.6,
+          "count": 255707,
+          "avg_conf": 0.5664,
+          "avg_acc": 0.59165
+        },
+        {
+          "bin": 9,
+          "low": 0.6,
+          "high": 0.6667,
+          "count": 249009,
+          "avg_conf": 0.6333,
+          "avg_acc": 0.6561
+        },
+        {
+          "bin": 10,
+          "low": 0.6667,
+          "high": 0.7333,
+          "count": 251135,
+          "avg_conf": 0.70021,
+          "avg_acc": 0.72065
+        },
+        {
+          "bin": 11,
+          "low": 0.7333,
+          "high": 0.8,
+          "count": 266407,
+          "avg_conf": 0.76706,
+          "avg_acc": 0.7868
+        },
+        {
+          "bin": 12,
+          "low": 0.8,
+          "high": 0.8667,
+          "count": 301796,
+          "avg_conf": 0.83416,
+          "avg_acc": 0.85534
+        },
+        {
+          "bin": 13,
+          "low": 0.8667,
+          "high": 0.9333,
+          "count": 420457,
+          "avg_conf": 0.90322,
+          "avg_acc": 0.93038
+        },
+        {
+          "bin": 14,
+          "low": 0.9333,
+          "high": 1.0,
+          "count": 2447671,
+          "avg_conf": 0.98637,
+          "avg_acc": 0.99419
+        }
+      ],
+      "per_class_calibration": [
+        {
+          "class_id": 0,
+          "class_name": "Forest",
+          "predicted_pixels": 1134848,
+          "mean_confidence": 0.9008,
+          "empirical_precision": 0.9514,
+          "overconfidence_gap": -0.0506
+        },
+        {
+          "class_id": 1,
+          "class_name": "Shrubland",
+          "predicted_pixels": 271641,
+          "mean_confidence": 0.5875,
+          "empirical_precision": 0.4902,
+          "overconfidence_gap": 0.0973
+        },
+        {
+          "class_id": 2,
+          "class_name": "Grassland",
+          "predicted_pixels": 546808,
+          "mean_confidence": 0.7905,
+          "empirical_precision": 0.7436,
+          "overconfidence_gap": 0.0469
+        },
+        {
+          "class_id": 3,
+          "class_name": "Wetlands",
+          "predicted_pixels": 187568,
+          "mean_confidence": 0.5767,
+          "empirical_precision": 0.45,
+          "overconfidence_gap": 0.1267
+        },
+        {
+          "class_id": 4,
+          "class_name": "Croplands",
+          "predicted_pixels": 958713,
+          "mean_confidence": 0.7244,
+          "empirical_precision": 0.7909,
+          "overconfidence_gap": -0.0666
+        },
+        {
+          "class_id": 5,
+          "class_name": "Urban/Built-up",
+          "predicted_pixels": 481893,
+          "mean_confidence": 0.8152,
+          "empirical_precision": 0.8844,
+          "overconfidence_gap": -0.0692
+        },
+        {
+          "class_id": 6,
+          "class_name": "Barren",
+          "predicted_pixels": 103293,
+          "mean_confidence": 0.6031,
+          "empirical_precision": 0.5277,
+          "overconfidence_gap": 0.0755
+        },
+        {
+          "class_id": 7,
+          "class_name": "Water",
+          "predicted_pixels": 1164900,
+          "mean_confidence": 0.9815,
+          "empirical_precision": 0.9927,
+          "overconfidence_gap": -0.0112
+        }
+      ],
+      "risk_coverage_curve": [
+        {
+          "confidence_threshold": 0.0,
+          "coverage": 1.0,
+          "accuracy_on_retained": 0.8453,
+          "error_rate_on_retained": 0.1547
+        },
+        {
+          "confidence_threshold": 0.4,
+          "coverage": 0.9597,
+          "accuracy_on_retained": 0.8647,
+          "error_rate_on_retained": 0.1353
+        },
+        {
+          "confidence_threshold": 0.5,
+          "coverage": 0.8919,
+          "accuracy_on_retained": 0.8927,
+          "error_rate_on_retained": 0.1073
+        },
+        {
+          "confidence_threshold": 0.6,
+          "coverage": 0.8117,
+          "accuracy_on_retained": 0.9239,
+          "error_rate_on_retained": 0.0761
+        },
+        {
+          "confidence_threshold": 0.7,
+          "coverage": 0.7347,
+          "accuracy_on_retained": 0.9502,
+          "error_rate_on_retained": 0.0498
+        },
+        {
+          "confidence_threshold": 0.8,
+          "coverage": 0.6536,
+          "accuracy_on_retained": 0.9725,
+          "error_rate_on_retained": 0.0275
+        },
+        {
+          "confidence_threshold": 0.9,
+          "coverage": 0.5542,
+          "accuracy_on_retained": 0.9898,
+          "error_rate_on_retained": 0.0102
+        }
+      ],
+      "oof_miou": 0.61387
+    },
+    "scalar_temperature_oof": {
+      "method": "scalar_temperature_oof",
+      "num_pixels": 4849664,
+      "ece_15bin": 0.00915,
+      "nll": 0.42074,
+      "brier_score": 0.21601,
+      "mean_confidence": 0.8507,
+      "overall_accuracy": 0.84526,
+      "reliability_bins": [
+        {
+          "bin": 0,
+          "low": 0.0,
+          "high": 0.0667,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin": 1,
+          "low": 0.0667,
+          "high": 0.1333,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin": 2,
+          "low": 0.1333,
+          "high": 0.2,
+          "count": 61,
+          "avg_conf": 0.18979,
+          "avg_acc": 0.19672
+        },
+        {
+          "bin": 3,
+          "low": 0.2,
+          "high": 0.2667,
+          "count": 3390,
+          "avg_conf": 0.24832,
+          "avg_acc": 0.27375
+        },
+        {
+          "bin": 4,
+          "low": 0.2667,
+          "high": 0.3333,
+          "count": 29373,
+          "avg_conf": 0.30953,
+          "avg_acc": 0.31621
+        },
+        {
+          "bin": 5,
+          "low": 0.3333,
+          "high": 0.4,
+          "count": 104352,
+          "avg_conf": 0.37095,
+          "avg_acc": 0.38105
+        },
+        {
+          "bin": 6,
+          "low": 0.4,
+          "high": 0.4667,
+          "count": 164232,
+          "avg_conf": 0.43497,
+          "avg_acc": 0.45445
+        },
+        {
+          "bin": 7,
+          "low": 0.4667,
+          "high": 0.5333,
+          "count": 228072,
+          "avg_conf": 0.50111,
+          "avg_acc": 0.50824
+        },
+        {
+          "bin": 8,
+          "low": 0.5333,
+          "high": 0.6,
+          "count": 232179,
+          "avg_conf": 0.5665,
+          "avg_acc": 0.56024
+        },
+        {
+          "bin": 9,
+          "low": 0.6,
+          "high": 0.6667,
+          "count": 227420,
+          "avg_conf": 0.63334,
+          "avg_acc": 0.61516
+        },
+        {
+          "bin": 10,
+          "low": 0.6667,
+          "high": 0.7333,
+          "count": 233031,
+          "avg_conf": 0.70025,
+          "avg_acc": 0.67275
+        },
+        {
+          "bin": 11,
+          "low": 0.7333,
+          "high": 0.8,
+          "count": 250152,
+          "avg_conf": 0.76729,
+          "avg_acc": 0.73636
+        },
+        {
+          "bin": 12,
+          "low": 0.8,
+          "high": 0.8667,
+          "count": 290008,
+          "avg_conf": 0.83441,
+          "avg_acc": 0.80432
+        },
+        {
+          "bin": 13,
+          "low": 0.8667,
+          "high": 0.9333,
+          "count": 389118,
+          "avg_conf": 0.90238,
+          "avg_acc": 0.8846
+        },
+        {
+          "bin": 14,
+          "low": 0.9333,
+          "high": 1.0,
+          "count": 2698276,
+          "avg_conf": 0.98857,
+          "avg_acc": 0.98962
+        }
+      ],
+      "per_class_calibration": [
+        {
+          "class_id": 0,
+          "class_name": "Forest",
+          "predicted_pixels": 1134848,
+          "mean_confidence": 0.9159,
+          "empirical_precision": 0.9514,
+          "overconfidence_gap": -0.0355
+        },
+        {
+          "class_id": 1,
+          "class_name": "Shrubland",
+          "predicted_pixels": 271641,
+          "mean_confidence": 0.6295,
+          "empirical_precision": 0.4902,
+          "overconfidence_gap": 0.1392
+        },
+        {
+          "class_id": 2,
+          "class_name": "Grassland",
+          "predicted_pixels": 546808,
+          "mean_confidence": 0.8194,
+          "empirical_precision": 0.7436,
+          "overconfidence_gap": 0.0758
+        },
+        {
+          "class_id": 3,
+          "class_name": "Wetlands",
+          "predicted_pixels": 187568,
+          "mean_confidence": 0.6165,
+          "empirical_precision": 0.45,
+          "overconfidence_gap": 0.1665
+        },
+        {
+          "class_id": 4,
+          "class_name": "Croplands",
+          "predicted_pixels": 958713,
+          "mean_confidence": 0.7579,
+          "empirical_precision": 0.7909,
+          "overconfidence_gap": -0.033
+        },
+        {
+          "class_id": 5,
+          "class_name": "Urban/Built-up",
+          "predicted_pixels": 481893,
+          "mean_confidence": 0.8492,
+          "empirical_precision": 0.8844,
+          "overconfidence_gap": -0.0352
+        },
+        {
+          "class_id": 6,
+          "class_name": "Barren",
+          "predicted_pixels": 103293,
+          "mean_confidence": 0.6397,
+          "empirical_precision": 0.5277,
+          "overconfidence_gap": 0.112
+        },
+        {
+          "class_id": 7,
+          "class_name": "Water",
+          "predicted_pixels": 1164900,
+          "mean_confidence": 0.9869,
+          "empirical_precision": 0.9927,
+          "overconfidence_gap": -0.0058
+        }
+      ],
+      "risk_coverage_curve": [
+        {
+          "confidence_threshold": 0.0,
+          "coverage": 1.0,
+          "accuracy_on_retained": 0.8453,
+          "error_rate_on_retained": 0.1547
+        },
+        {
+          "confidence_threshold": 0.4,
+          "coverage": 0.9717,
+          "accuracy_on_retained": 0.8593,
+          "error_rate_on_retained": 0.1407
+        },
+        {
+          "confidence_threshold": 0.5,
+          "coverage": 0.9156,
+          "accuracy_on_retained": 0.8831,
+          "error_rate_on_retained": 0.1169
+        },
+        {
+          "confidence_threshold": 0.6,
+          "coverage": 0.8429,
+          "accuracy_on_retained": 0.9121,
+          "error_rate_on_retained": 0.0879
+        },
+        {
+          "confidence_threshold": 0.7,
+          "coverage": 0.7723,
+          "accuracy_on_retained": 0.938,
+          "error_rate_on_retained": 0.062
+        },
+        {
+          "confidence_threshold": 0.8,
+          "coverage": 0.6964,
+          "accuracy_on_retained": 0.9616,
+          "error_rate_on_retained": 0.0384
+        },
+        {
+          "confidence_threshold": 0.9,
+          "coverage": 0.6007,
+          "accuracy_on_retained": 0.9833,
+          "error_rate_on_retained": 0.0167
+        }
+      ],
+      "oof_miou": 0.61387
+    },
+    "vector_scale_no_bias_oof": {
+      "method": "vector_scale_no_bias_oof",
+      "num_pixels": 4849664,
+      "ece_15bin": 0.01186,
+      "nll": 0.40947,
+      "brier_score": 0.20678,
+      "mean_confidence": 0.85453,
+      "overall_accuracy": 0.85555,
+      "reliability_bins": [
+        {
+          "bin": 0,
+          "low": 0.0,
+          "high": 0.0667,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin": 1,
+          "low": 0.0667,
+          "high": 0.1333,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin": 2,
+          "low": 0.1333,
+          "high": 0.2,
+          "count": 66,
+          "avg_conf": 0.19039,
+          "avg_acc": 0.13636
+        },
+        {
+          "bin": 3,
+          "low": 0.2,
+          "high": 0.2667,
+          "count": 3811,
+          "avg_conf": 0.24794,
+          "avg_acc": 0.26607
+        },
+        {
+          "bin": 4,
+          "low": 0.2667,
+          "high": 0.3333,
+          "count": 32268,
+          "avg_conf": 0.30937,
+          "avg_acc": 0.3223
+        },
+        {
+          "bin": 5,
+          "low": 0.3333,
+          "high": 0.4,
+          "count": 102401,
+          "avg_conf": 0.37065,
+          "avg_acc": 0.41182
+        },
+        {
+          "bin": 6,
+          "low": 0.4,
+          "high": 0.4667,
+          "count": 170259,
+          "avg_conf": 0.43551,
+          "avg_acc": 0.4796
+        },
+        {
+          "bin": 7,
+          "low": 0.4667,
+          "high": 0.5333,
+          "count": 233767,
+          "avg_conf": 0.50088,
+          "avg_acc": 0.53485
+        },
+        {
+          "bin": 8,
+          "low": 0.5333,
+          "high": 0.6,
+          "count": 232198,
+          "avg_conf": 0.56637,
+          "avg_acc": 0.59541
+        },
+        {
+          "bin": 9,
+          "low": 0.6,
+          "high": 0.6667,
+          "count": 220621,
+          "avg_conf": 0.63311,
+          "avg_acc": 0.6504
+        },
+        {
+          "bin": 10,
+          "low": 0.6667,
+          "high": 0.7333,
+          "count": 217886,
+          "avg_conf": 0.69996,
+          "avg_acc": 0.70246
+        },
+        {
+          "bin": 11,
+          "low": 0.7333,
+          "high": 0.8,
+          "count": 224985,
+          "avg_conf": 0.76705,
+          "avg_acc": 0.75349
+        },
+        {
+          "bin": 12,
+          "low": 0.8,
+          "high": 0.8667,
+          "count": 254800,
+          "avg_conf": 0.83425,
+          "avg_acc": 0.80769
+        },
+        {
+          "bin": 13,
+          "low": 0.8667,
+          "high": 0.9333,
+          "count": 342015,
+          "avg_conf": 0.90258,
+          "avg_acc": 0.87111
+        },
+        {
+          "bin": 14,
+          "low": 0.9333,
+          "high": 1.0,
+          "count": 2814587,
+          "avg_conf": 0.99002,
+          "avg_acc": 0.988
+        }
+      ],
+      "per_class_calibration": [
+        {
+          "class_id": 0,
+          "class_name": "Forest",
+          "predicted_pixels": 1232442,
+          "mean_confidence": 0.9177,
+          "empirical_precision": 0.9216,
+          "overconfidence_gap": -0.0039
+        },
+        {
+          "class_id": 1,
+          "class_name": "Shrubland",
+          "predicted_pixels": 186931,
+          "mean_confidence": 0.5675,
+          "empirical_precision": 0.5951,
+          "overconfidence_gap": -0.0276
+        },
+        {
+          "class_id": 2,
+          "class_name": "Grassland",
+          "predicted_pixels": 491031,
+          "mean_confidence": 0.8039,
+          "empirical_precision": 0.7859,
+          "overconfidence_gap": 0.018
+        },
+        {
+          "class_id": 3,
+          "class_name": "Wetlands",
+          "predicted_pixels": 135230,
+          "mean_confidence": 0.5458,
+          "empirical_precision": 0.5013,
+          "overconfidence_gap": 0.0444
+        },
+        {
+          "class_id": 4,
+          "class_name": "Croplands",
+          "predicted_pixels": 1063595,
+          "mean_confidence": 0.7602,
+          "empirical_precision": 0.7654,
+          "overconfidence_gap": -0.0052
+        },
+        {
+          "class_id": 5,
+          "class_name": "Urban/Built-up",
+          "predicted_pixels": 491716,
+          "mean_confidence": 0.8667,
+          "empirical_precision": 0.8775,
+          "overconfidence_gap": -0.0107
+        },
+        {
+          "class_id": 6,
+          "class_name": "Barren",
+          "predicted_pixels": 83347,
+          "mean_confidence": 0.6164,
+          "empirical_precision": 0.5544,
+          "overconfidence_gap": 0.062
+        },
+        {
+          "class_id": 7,
+          "class_name": "Water",
+          "predicted_pixels": 1165372,
+          "mean_confidence": 0.9889,
+          "empirical_precision": 0.9925,
+          "overconfidence_gap": -0.0036
+        }
+      ],
+      "risk_coverage_curve": [
+        {
+          "confidence_threshold": 0.0,
+          "coverage": 1.0,
+          "accuracy_on_retained": 0.8556,
+          "error_rate_on_retained": 0.1444
+        },
+        {
+          "confidence_threshold": 0.4,
+          "coverage": 0.9714,
+          "accuracy_on_retained": 0.8693,
+          "error_rate_on_retained": 0.1307
+        },
+        {
+          "confidence_threshold": 0.5,
+          "coverage": 0.9133,
+          "accuracy_on_retained": 0.8931,
+          "error_rate_on_retained": 0.1069
+        },
+        {
+          "confidence_threshold": 0.6,
+          "coverage": 0.8402,
+          "accuracy_on_retained": 0.9204,
+          "error_rate_on_retained": 0.0796
+        },
+        {
+          "confidence_threshold": 0.7,
+          "coverage": 0.7722,
+          "accuracy_on_retained": 0.943,
+          "error_rate_on_retained": 0.057
+        },
+        {
+          "confidence_threshold": 0.8,
+          "coverage": 0.7034,
+          "accuracy_on_retained": 0.9628,
+          "error_rate_on_retained": 0.0372
+        },
+        {
+          "confidence_threshold": 0.9,
+          "coverage": 0.6197,
+          "accuracy_on_retained": 0.9816,
+          "error_rate_on_retained": 0.0184
+        }
+      ],
+      "oof_miou": 0.61403
+    },
+    "vector_scale_with_bias_oof": {
+      "method": "vector_scale_with_bias_oof",
+      "num_pixels": 4849664,
+      "ece_15bin": 0.01217,
+      "nll": 0.40335,
+      "brier_score": 0.20535,
+      "mean_confidence": 0.8567,
+      "overall_accuracy": 0.85638,
+      "reliability_bins": [
+        {
+          "bin": 0,
+          "low": 0.0,
+          "high": 0.0667,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin": 1,
+          "low": 0.0667,
+          "high": 0.1333,
+          "count": 0,
+          "avg_conf": 0.0,
+          "avg_acc": 0.0
+        },
+        {
+          "bin": 2,
+          "low": 0.1333,
+          "high": 0.2,
+          "count": 35,
+          "avg_conf": 0.18886,
+          "avg_acc": 0.2
+        },
+        {
+          "bin": 3,
+          "low": 0.2,
+          "high": 0.2667,
+          "count": 2801,
+          "avg_conf": 0.24972,
+          "avg_acc": 0.25134
+        },
+        {
+          "bin": 4,
+          "low": 0.2667,
+          "high": 0.3333,
+          "count": 30789,
+          "avg_conf": 0.30985,
+          "avg_acc": 0.31956
+        },
+        {
+          "bin": 5,
+          "low": 0.3333,
+          "high": 0.4,
+          "count": 98804,
+          "avg_conf": 0.37055,
+          "avg_acc": 0.40505
+        },
+        {
+          "bin": 6,
+          "low": 0.4,
+          "high": 0.4667,
+          "count": 164944,
+          "avg_conf": 0.43553,
+          "avg_acc": 0.47888
+        },
+        {
+          "bin": 7,
+          "low": 0.4667,
+          "high": 0.5333,
+          "count": 229457,
+          "avg_conf": 0.50102,
+          "avg_acc": 0.53529
+        },
+        {
+          "bin": 8,
+          "low": 0.5333,
+          "high": 0.6,
+          "count": 228853,
+          "avg_conf": 0.56632,
+          "avg_acc": 0.59455
+        },
+        {
+          "bin": 9,
+          "low": 0.6,
+          "high": 0.6667,
+          "count": 218682,
+          "avg_conf": 0.63311,
+          "avg_acc": 0.64936
+        },
+        {
+          "bin": 10,
+          "low": 0.6667,
+          "high": 0.7333,
+          "count": 216817,
+          "avg_conf": 0.70005,
+          "avg_acc": 0.69687
+        },
+        {
+          "bin": 11,
+          "low": 0.7333,
+          "high": 0.8,
+          "count": 225172,
+          "avg_conf": 0.76714,
+          "avg_acc": 0.75004
+        },
+        {
+          "bin": 12,
+          "low": 0.8,
+          "high": 0.8667,
+          "count": 256777,
+          "avg_conf": 0.83433,
+          "avg_acc": 0.8048
+        },
+        {
+          "bin": 13,
+          "low": 0.8667,
+          "high": 0.9333,
+          "count": 343591,
+          "avg_conf": 0.90257,
+          "avg_acc": 0.86769
+        },
+        {
+          "bin": 14,
+          "low": 0.9333,
+          "high": 1.0,
+          "count": 2832942,
+          "avg_conf": 0.98982,
+          "avg_acc": 0.98764
+        }
+      ],
+      "per_class_calibration": [
+        {
+          "class_id": 0,
+          "class_name": "Forest",
+          "predicted_pixels": 1247498,
+          "mean_confidence": 0.9142,
+          "empirical_precision": 0.9152,
+          "overconfidence_gap": -0.0009
+        },
+        {
+          "class_id": 1,
+          "class_name": "Shrubland",
+          "predicted_pixels": 176277,
+          "mean_confidence": 0.5677,
+          "empirical_precision": 0.6042,
+          "overconfidence_gap": -0.0365
+        },
+        {
+          "class_id": 2,
+          "class_name": "Grassland",
+          "predicted_pixels": 482325,
+          "mean_confidence": 0.8084,
+          "empirical_precision": 0.7941,
+          "overconfidence_gap": 0.0143
+        },
+        {
+          "class_id": 3,
+          "class_name": "Wetlands",
+          "predicted_pixels": 111288,
+          "mean_confidence": 0.5467,
+          "empirical_precision": 0.5436,
+          "overconfidence_gap": 0.0031
+        },
+        {
+          "class_id": 4,
+          "class_name": "Croplands",
+          "predicted_pixels": 1062868,
+          "mean_confidence": 0.7616,
+          "empirical_precision": 0.7662,
+          "overconfidence_gap": -0.0046
+        },
+        {
+          "class_id": 5,
+          "class_name": "Urban/Built-up",
+          "predicted_pixels": 522512,
+          "mean_confidence": 0.8602,
+          "empirical_precision": 0.8535,
+          "overconfidence_gap": 0.0067
+        },
+        {
+          "class_id": 6,
+          "class_name": "Barren",
+          "predicted_pixels": 78740,
+          "mean_confidence": 0.6194,
+          "empirical_precision": 0.5523,
+          "overconfidence_gap": 0.0672
+        },
+        {
+          "class_id": 7,
+          "class_name": "Water",
+          "predicted_pixels": 1168156,
+          "mean_confidence": 0.9893,
+          "empirical_precision": 0.991,
+          "overconfidence_gap": -0.0018
+        }
+      ],
+      "risk_coverage_curve": [
+        {
+          "confidence_threshold": 0.0,
+          "coverage": 1.0,
+          "accuracy_on_retained": 0.8564,
+          "error_rate_on_retained": 0.1436
+        },
+        {
+          "confidence_threshold": 0.4,
+          "coverage": 0.9727,
+          "accuracy_on_retained": 0.8697,
+          "error_rate_on_retained": 0.1303
+        },
+        {
+          "confidence_threshold": 0.5,
+          "coverage": 0.9162,
+          "accuracy_on_retained": 0.8928,
+          "error_rate_on_retained": 0.1072
+        },
+        {
+          "confidence_threshold": 0.6,
+          "coverage": 0.8442,
+          "accuracy_on_retained": 0.9196,
+          "error_rate_on_retained": 0.0804
+        },
+        {
+          "confidence_threshold": 0.7,
+          "coverage": 0.7768,
+          "accuracy_on_retained": 0.942,
+          "error_rate_on_retained": 0.058
+        },
+        {
+          "confidence_threshold": 0.8,
+          "coverage": 0.7079,
+          "accuracy_on_retained": 0.962,
+          "error_rate_on_retained": 0.038
+        },
+        {
+          "confidence_threshold": 0.9,
+          "coverage": 0.6236,
+          "accuracy_on_retained": 0.9811,
+          "error_rate_on_retained": 0.0189
+        }
+      ],
+      "oof_miou": 0.61062
+    }
+  },
+  "final_val_cal_vector_params": {
+    "scales": [
+      1.32,
+      0.8386,
+      1.104,
+      1.0957,
+      1.2286,
+      1.0775,
+      1.0748,
+      1.1887
+    ],
+    "biases": [
+      0.143,
+      -0.1702,
+      -0.2088,
+      -0.5282,
+      -0.0722,
+      0.5701,
+      -0.1513,
+      0.4175
+    ],
+    "fit_bias": true
+  }
+}

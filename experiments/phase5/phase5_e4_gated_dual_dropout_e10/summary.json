@@ -1,0 +1,189 @@
+{
+  "exp_id": "E4",
+  "run_name": "phase5_e4_gated_dual_dropout_e10",
+  "arch": "e4_gated_dual",
+  "parameter_count": 5757464,
+  "device": "cuda",
+  "best_epoch": 10,
+  "best_val_metrics": {
+    "overall_accuracy": 0.843952,
+    "miou": 0.607537,
+    "macro_precision": 0.723888,
+    "macro_recall": 0.73764,
+    "macro_f1": 0.726876,
+    "valid_pixels": 45219840,
+    "ignored_pixels": 0,
+    "total_pixels": 45219840,
+    "classes_with_union_support": 8,
+    "classes_with_gt_support": 8,
+    "per_class": {
+      "Forest": {
+        "class_id": 0,
+        "iou": 0.835701,
+        "precision": 0.942701,
+        "recall": 0.880423,
+        "f1": 0.910498,
+        "support_pixels": 11746159,
+        "support_pct": 25.9757,
+        "predicted_pixels": 10970173
+      },
+      "Shrubland": {
+        "class_id": 1,
+        "iou": 0.394125,
+        "precision": 0.498379,
+        "recall": 0.65327,
+        "f1": 0.565408,
+        "support_pixels": 2281073,
+        "support_pct": 5.0444,
+        "predicted_pixels": 2990008
+      },
+      "Grassland": {
+        "class_id": 2,
+        "iou": 0.649618,
+        "precision": 0.742772,
+        "recall": 0.838182,
+        "f1": 0.787598,
+        "support_pixels": 4937607,
+        "support_pct": 10.9191,
+        "predicted_pixels": 5571845
+      },
+      "Wetlands": {
+        "class_id": 3,
+        "iou": 0.332856,
+        "precision": 0.443933,
+        "recall": 0.570873,
+        "f1": 0.499463,
+        "support_pixels": 1161711,
+        "support_pct": 2.569,
+        "predicted_pixels": 1493896
+      },
+      "Croplands": {
+        "class_id": 4,
+        "iou": 0.643901,
+        "precision": 0.795917,
+        "recall": 0.771235,
+        "f1": 0.783382,
+        "support_pixels": 8502365,
+        "support_pct": 18.8023,
+        "predicted_pixels": 8238698
+      },
+      "Urban/Built-up": {
+        "class_id": 5,
+        "iou": 0.757316,
+        "precision": 0.899133,
+        "recall": 0.82763,
+        "f1": 0.861901,
+        "support_pixels": 4878532,
+        "support_pct": 10.7885,
+        "predicted_pixels": 4490566
+      },
+      "Barren": {
+        "class_id": 6,
+        "iou": 0.260946,
+        "precision": 0.475823,
+        "recall": 0.366221,
+        "f1": 0.413889,
+        "support_pixels": 1114505,
+        "support_pct": 2.4646,
+        "predicted_pixels": 857787
+      },
+      "Water": {
+        "class_id": 7,
+        "iou": 0.985833,
+        "precision": 0.992446,
+        "recall": 0.993287,
+        "f1": 0.992866,
+        "support_pixels": 10597888,
+        "support_pct": 23.4364,
+        "predicted_pixels": 10606867
+      }
+    },
+    "confusion_matrix": [
+      [
+        10341589,
+        463865,
+        389927,
+        351801,
+        127128,
+        69095,
+        1762,
+        992
+      ],
+      [
+        259645,
+        1490156,
+        145400,
+        58250,
+        234410,
+        35933,
+        52125,
+        5154
+      ],
+      [
+        132044,
+        207709,
+        4138612,
+        4328,
+        401640,
+        43477,
+        9653,
+        144
+      ],
+      [
+        57591,
+        79408,
+        82602,
+        663189,
+        230156,
+        19484,
+        10674,
+        18607
+      ],
+      [
+        78801,
+        443542,
+        713711,
+        307858,
+        6557322,
+        127679,
+        257626,
+        15826
+      ],
+      [
+        63992,
+        41456,
+        90644,
+        78964,
+        439632,
+        4037617,
+        114619,
+        11608
+      ],
+      [
+        20922,
+        262466,
+        8541,
+        3019,
+        231508,
+        152099,
+        408155,
+        27795
+      ],
+      [
+        15589,
+        1406,
+        2408,
+        26487,
+        16902,
+        5182,
+        3173,
+        10526741
+      ]
+    ],
+    "val_loss": 1.027627,
+    "inference_ms_per_patch": 19.291
+  },
+  "total_train_sec": 1501.82,
+  "checkpoint_best": "checkpoints/phase5/phase5_e4_gated_dual_dropout_e10/best.pt",
+  "test_split_untouched": true
+}

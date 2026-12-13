@@ -1,0 +1,46 @@
+# SatQuery AI — CPU-Only Production Backend Image
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+# System minimal libraries (rasterio wheels bundle GDAL/PROJ)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libexpat1 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Install CPU-only PyTorch first to keep image compact (~200 MB vs ~2.5 GB CUDA)
+COPY requirements-runtime.txt .
+RUN pip install --default-timeout=120 --retries 5 --index-url https://download.pytorch.org/whl/cpu torch==2.11.0 torchvision==0.26.0 \
+    && grep -vE "^(torch|torchvision)==" requirements-runtime.txt > /tmp/req-nocuda.txt \
+    && pip install --default-timeout=120 --retries 5 -r /tmp/req-nocuda.txt \
+    && rm -f /tmp/req-nocuda.txt
+
+# Copy backend + inference-only ML package + locked production checkpoint & stats
+COPY backend/ ./backend/
+COPY ml/__init__.py ./ml/__init__.py
+COPY ml/models/ ./ml/models/
+COPY ml/datasets/__init__.py ./ml/datasets/__init__.py
+COPY ml/datasets/dfc2020_spec.py ./ml/datasets/dfc2020_spec.py
+COPY ml/datasets/preprocessing.py ./ml/datasets/preprocessing.py
+COPY ml/inference/ ./ml/inference/
+COPY checkpoints/unet_ms13_wce_dice_e10/best.pt ./checkpoints/unet_ms13_wce_dice_e10/best.pt
+COPY data/processed/dfc2020/train_band_stats.json ./data/processed/dfc2020/train_band_stats.json
+COPY experiments/unet_ms13_wce_dice_e10/summary.json ./experiments/unet_ms13_wce_dice_e10/summary.json
+COPY experiments/unet_ms13_wce_dice_e10/config.json ./experiments/unet_ms13_wce_dice_e10/config.json
+
+RUN mkdir -p /app/data/outputs /app/data/raster_cache \
+    && useradd -m -u 10001 satquery \
+    && chown -R satquery:satquery /app
+
+USER satquery
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl -sf http://127.0.0.1:8000/api/v1/health || exit 1
+
+CMD ["uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--timeout-graceful-shutdown", "15"]

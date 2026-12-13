@@ -17,6 +17,7 @@ from backend.api import (
 )
 from backend.core.config import get_settings
 from backend.core.logging import configure_logging
+from backend.core.rate_limit import RateLimitMiddleware, SlidingWindowRateLimiter
 
 
 def create_app() -> FastAPI:
@@ -31,6 +32,15 @@ def create_app() -> FastAPI:
             "and 13-band U-Net land-cover segmentation."
         ),
     )
+
+    if settings.rate_limit_enabled:
+        limiter = SlidingWindowRateLimiter(
+            general_rpm=settings.rate_limit_general_rpm,
+            heavy_rpm=settings.rate_limit_heavy_rpm,
+            llm_rpm=settings.rate_limit_llm_rpm,
+            llm_daily_limit=settings.llm_daily_limit,
+        )
+        app.add_middleware(RateLimitMiddleware, limiter=limiter)
 
     app.add_middleware(
         CORSMiddleware,

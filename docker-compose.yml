@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-satquery}
+      POSTGRES_USER: ${POSTGRES_USER:-satquery}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-satquery_dev_change_me}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-satquery} -d ${POSTGRES_DB:-satquery}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SATQUERY_ENVIRONMENT: production
+      SATQUERY_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-satquery}:${POSTGRES_PASSWORD:-satquery_dev_change_me}@postgres:5432/${POSTGRES_DB:-satquery}
+      SATQUERY_CORS_ORIGINS: '["http://localhost:3000","http://127.0.0.1:3000"]'
+      SATQUERY_INFERENCE_MAX_AREA_KM2: "100.0"
+      SATQUERY_JOB_MAX_WORKERS: "2"
+      SATQUERY_RASTER_CACHE_MAX_MB: "512"
+      SATQUERY_LLM_PROVIDER: ${SATQUERY_LLM_PROVIDER:-}
+      SATQUERY_LLM_MODEL: ${SATQUERY_LLM_MODEL:-}
+      SATQUERY_LLM_API_KEY: ${SATQUERY_LLM_API_KEY:-}
+      SATQUERY_VLM_PROVIDER: ${SATQUERY_VLM_PROVIDER:-}
+      SATQUERY_VLM_MODEL: ${SATQUERY_VLM_MODEL:-}
+      SATQUERY_VLM_API_KEY: ${SATQUERY_VLM_API_KEY:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - satquery_outputs:/app/data/outputs
+      - satquery_cache:/app/data/raster_cache
+    deploy:
+      resources:
+        limits:
+          memory: 3G
+          cpus: "2.0"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:3000"
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+
+volumes:
+  pg_data:
+  satquery_outputs:
+  satquery_cache:

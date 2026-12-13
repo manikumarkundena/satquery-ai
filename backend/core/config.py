@@ -89,6 +89,14 @@ class Settings(BaseSettings):
     raster_memory_cache_items: int = 32
     raster_max_concurrent_bands: int = 6
 
+    # Public deployment rate limiting & artifact retention
+    rate_limit_enabled: bool = True
+    rate_limit_general_rpm: int = 120
+    rate_limit_heavy_rpm: int = 15
+    rate_limit_llm_rpm: int = 20
+    llm_daily_limit: int = 250
+    artifact_retention_days: int = 14
+
     # Environment-configurable LLM & VLM providers (zero hardcoded keys)
     llm_provider: str | None = None  # "openai", "gemini", "anthropic", "openai_compatible", or None
     llm_model: str | None = None

@@ -96,7 +96,7 @@ def resolve_llm_config(settings: Settings | None = None) -> ProviderConfig:
     default_models = {
         "openai": "gpt-4o-mini",
         "openai_compatible": "gpt-4o-mini",
-        "gemini": "gemini-2.0-flash",
+        "gemini": "gemini-2.5-flash",
         "anthropic": "claude-3-5-sonnet-20241022",
     }
     resolved_model = model or default_models.get(provider, "gpt-4o-mini")
@@ -172,6 +172,40 @@ def verify_numeric_grounding(answer: str, evidence_payload: Any) -> tuple[bool, 
         except ValueError:
             continue
     return len(unverified) == 0, unverified
+
+
+_UNSUPPORTED_CAUSAL_PHRASES = (
+    "confirmed deforestation",
+    "verified ground truth",
+    "100% accurate",
+    "definitely flooded",
+    "confirmed construction",
+    "proves illegal",
+)
+
+
+def verify_semantic_grounding(answer: str, evidence_payload: Any) -> tuple[bool, list[str]]:
+    """Audit synthesized text for ungrounded observation IDs, dates, or unsupported causal claims."""
+    issues: list[str] = []
+    lower = answer.lower()
+    for phrase in _UNSUPPORTED_CAUSAL_PHRASES:
+        if phrase in lower:
+            issues.append(f"unsupported_causal_claim:{phrase}")
+
+    evidence_str = json.dumps(evidence_payload, default=str)
+    # Check any cited Sentinel scene IDs exist in evidence
+    cited_scenes = re.findall(r"\bS[12][ABC]?_[A-Z0-9_]{8,}\b", answer)
+    for sid in cited_scenes:
+        if sid not in evidence_str:
+            issues.append(f"ungrounded_scene_id:{sid}")
+
+    # Check any ISO dates cited exist in evidence
+    cited_dates = re.findall(r"\b20\d{2}-\d{2}-\d{2}\b", answer)
+    for dt in cited_dates:
+        if dt not in evidence_str:
+            issues.append(f"ungrounded_date:{dt}")
+
+    return len(issues) == 0, issues
 
 
 class GeospatialLLMClient:
