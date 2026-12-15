@@ -15,6 +15,7 @@ from backend.api import (
     routes_model,
     routes_multimodal,
     routes_regions,
+    routes_reports,
     routes_scenes,
 )
 from backend.core.config import get_settings
@@ -63,6 +64,7 @@ def create_app() -> FastAPI:
     app.include_router(routes_model.router, prefix=prefix)
     app.include_router(routes_jobs.router, prefix=prefix)
     app.include_router(routes_geocode.router, prefix=prefix)
+    app.include_router(routes_reports.router, prefix=prefix)
 
     return app
 

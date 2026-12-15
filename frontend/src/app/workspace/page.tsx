@@ -11,6 +11,7 @@ import { AskEarthBar } from "@/components/workspace/AskEarthBar";
 import {
   ExplorePanel,
   type ExploreDiscoveryAction,
+  type ExploreObjectiveId,
 } from "@/components/workspace/ExplorePanel";
 import { GuidedTour } from "@/components/workspace/GuidedTour";
 import {
@@ -105,6 +106,8 @@ export default function WorkspacePage() {
   >([]);
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("explore");
+  const [activeObjective, setActiveObjective] =
+    useState<ExploreObjectiveId | null>("environmental");
   const [activeResultKind, setActiveResultKind] =
     useState<ActiveResultKind>("segmentation");
   const [isExampleRecord, setIsExampleRecord] = useState(false);
@@ -234,6 +237,17 @@ export default function WorkspacePage() {
       const params = new URLSearchParams(window.location.search);
       if (params.get("mode") === "studio") {
         setWorkspaceMode("advanced");
+      }
+      const objParam = params.get("objective");
+      if (
+        objParam === "agriculture" ||
+        objParam === "water" ||
+        objParam === "urban" ||
+        objParam === "environmental" ||
+        objParam === "disaster" ||
+        objParam === "research"
+      ) {
+        setActiveObjective(objParam);
       }
       const regionId = params.get("region");
       if (regionId) {
@@ -1232,6 +1246,8 @@ export default function WorkspacePage() {
               drawMode={drawMode}
               selectedScene={selectedScene}
               selectedSarScene={selectedSarScene}
+              activeObjective={activeObjective}
+              onSelectObjective={setActiveObjective}
               pendingQuestion={pendingQuestion}
               hasResult={
                 inspectorOpen &&
@@ -1288,7 +1304,7 @@ export default function WorkspacePage() {
                 const label = currentLocationName || "Saved Region";
                 await createSavedRegion({
                   name: label,
-                  objective: "vegetation",
+                  objective: activeObjective ?? "general",
                   aoi: aoiGeometry,
                 });
                 setRegionSavedNotice("Saved!");

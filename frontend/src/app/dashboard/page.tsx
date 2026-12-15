@@ -121,6 +121,18 @@ export default function DashboardPage() {
             >
               Dashboard
             </Link>
+            <Link
+              href="/monitor"
+              className="px-3 py-1.5 rounded-lg text-[#A1B3C5] hover:text-[#EAF2F8] hover:bg-[#192B3B]/60"
+            >
+              Monitor
+            </Link>
+            <Link
+              href="/reports"
+              className="px-3 py-1.5 rounded-lg text-[#A1B3C5] hover:text-[#EAF2F8] hover:bg-[#192B3B]/60"
+            >
+              Reports
+            </Link>
           </nav>
         </div>
 

@@ -45,6 +45,71 @@ export type ExploreDiscoveryAction =
   | "temporal"
   | "radar";
 
+export type ExploreObjectiveId =
+  | "agriculture"
+  | "water"
+  | "urban"
+  | "environmental"
+  | "disaster"
+  | "research";
+
+const OBJECTIVE_PRESETS: {
+  id: ExploreObjectiveId;
+  label: string;
+  action: ExploreDiscoveryAction;
+  actionLabel: string;
+  disclaimer: string;
+}[] = [
+  {
+    id: "agriculture",
+    label: "Agriculture",
+    action: "vegetation",
+    actionLabel: "Run NDVI Vegetation Check",
+    disclaimer:
+      "NDVI measures canopy greenness proxy; it does not estimate crop yield, species, or disease.",
+  },
+  {
+    id: "water",
+    label: "Water",
+    action: "water",
+    actionLabel: "Run NDWI Water Check",
+    disclaimer:
+      "NDWI highlights surface water contrast; it does not measure depth, quality, or flood risk.",
+  },
+  {
+    id: "urban",
+    label: "Urban",
+    action: "urban",
+    actionLabel: "Run Urban / NDBI Check",
+    disclaimer:
+      "Maps built-up spectral/land-cover signal; not official cadastral or zoning boundaries.",
+  },
+  {
+    id: "environmental",
+    label: "Environmental",
+    action: "land_types",
+    actionLabel: "Run 8-Class Land Cover",
+    disclaimer:
+      "DFC2020 MS13 U-Net prediction (not ground truth); Wetlands & Barren carry higher uncertainty.",
+  },
+  {
+    id: "disaster",
+    label: "Disaster",
+    action: "radar",
+    actionLabel: "Run All-Weather SAR Check",
+    disclaimer:
+      "Sentinel-1 RTC backscatter screening for surface disturbance; not an emergency-response feed.",
+  },
+  {
+    id: "research",
+    label: "Research",
+    action: "land_types",
+    actionLabel: "Run Locked MS13 Baseline",
+    disclaimer:
+      "Locked MS13 U-Net (58.01% mIoU on DFC2020 val); compare E0–E5 benchmarks on /research.",
+  },
+];
+
 interface ExplorePanelProps {
   currentLocationName: string | null;
   mapZoom?: number;
@@ -52,6 +117,8 @@ interface ExplorePanelProps {
   drawMode: DrawMode;
   selectedScene: SceneResult | null;
   selectedSarScene: SARSceneResult | null;
+  activeObjective?: ExploreObjectiveId | null;
+  onSelectObjective?: (obj: ExploreObjectiveId) => void;
   pendingQuestion?: { query: string; needs: "location" | "area" } | null;
   hasResult?: boolean;
   processingStage: OrbitStage | null;
@@ -151,6 +218,8 @@ export function ExplorePanel({
   drawMode,
   selectedScene,
   selectedSarScene,
+  activeObjective = null,
+  onSelectObjective,
   pendingQuestion = null,
   hasResult = false,
   processingStage,
@@ -498,8 +567,63 @@ export function ExplorePanel({
                   What would you like to discover?
                 </h2>
                 <p className="mt-0.5 text-[11.5px] text-[#A1B3C5]">
-                  Choose an exploration below, or ask a question at the bottom.
+                  Choose an application focus, an exploration below, or ask a question.
                 </p>
+              </div>
+
+              {/* Guided Earth Intelligence Objectives */}
+              <div className="space-y-2 rounded-xl border border-[#263543]/80 bg-[#04070D]/55 p-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8BD8F7]">
+                    Application Focus
+                  </span>
+                  {activeObjective && (
+                    <span className="font-mono text-[10px] text-[#69D6A4] capitalize">
+                      {activeObjective}
+                    </span>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {OBJECTIVE_PRESETS.map((obj) => {
+                    const selected = activeObjective === obj.id;
+                    return (
+                      <button
+                        key={obj.id}
+                        type="button"
+                        onClick={() => onSelectObjective?.(obj.id)}
+                        className={`px-2 py-1 rounded-md text-[10.5px] font-medium transition-colors cursor-pointer ${
+                          selected
+                            ? "bg-[#8BD8F7] text-[#04070D]"
+                            : "bg-[#111c29] text-[#A1B3C5] hover:text-[#EAF2F8] hover:bg-[#192b3b]"
+                        }`}
+                      >
+                        {obj.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                {activeObjective &&
+                  (() => {
+                    const preset = OBJECTIVE_PRESETS.find(
+                      (o) => o.id === activeObjective
+                    );
+                    if (!preset) return null;
+                    return (
+                      <div className="pt-1.5 border-t border-[#263543]/60 space-y-1.5">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => triggerAction(preset.action)}
+                          className="w-full py-1.5 px-2.5 rounded-lg bg-[#EAF2F8] hover:bg-white disabled:opacity-50 text-[#04070D] text-[11px] font-semibold transition-colors cursor-pointer"
+                        >
+                          {preset.actionLabel}
+                        </button>
+                        <p className="text-[10.5px] leading-snug text-[#A1B3C5]">
+                          {preset.disclaimer}
+                        </p>
+                      </div>
+                    );
+                  })()}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
