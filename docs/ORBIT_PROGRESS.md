@@ -13,8 +13,8 @@
 | **Milestone D** | Guided Earth Intelligence Applications (Agri, Water, Urban, Env, Disaster, Research) | **Done** | `70fd2ac` |
 | **Milestone E** | Monitor (observation timelines, change tracking) & Reproducible Reports (PDF/CSV/GeoJSON) | **Done** | `70fd2ac` |
 | **Milestone F** | AI & Scientific Research (Gemini adapter hardening, E0–E5 comparative research view) | **Done** | `7d7ff21` |
-| **Milestone G** | Production Engineering (PostGIS/Postgres, observability, product analytics, Docker/CI) | **Done** | pending commit |
-| **Milestone H** | Final Regression Suites, Performance/Accessibility Audit, README, & Walkthrough | **Pending** | — |
+| **Milestone G** | Production Engineering (PostGIS/Postgres, observability, product analytics, Docker/CI) | **Done** | `4888a52` |
+| **Milestone H** | Final Regression Suites, Performance/Accessibility Audit, README, & Walkthrough | **Done** | pending commit |
 
 ## Scientific & Blockers Status
 - **Locked Production Model (`E0`):** `checkpoints/unet_ms13_wce_dice_e10/best.pt` (`4,321,512` params, `58.01%` val mIoU, SHA-256 `c7125a078a9817c35929fc85657962a867191c53a36f872733cc7c7bd78bf8a7`).

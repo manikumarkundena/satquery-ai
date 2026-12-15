@@ -81,7 +81,7 @@ cd frontend
 npm ci
 npm run build && npm run start
 ```
-Open `http://localhost:3000` (Landing) or `http://localhost:3000/workspace` (3D Globe & Analysis Workspace).
+Open `http://localhost:3000` (Landing), `http://localhost:3000/workspace` (Explorer / Studio 3D Globe), `http://localhost:3000/dashboard` (Saved Regions & Personal Hub), `http://localhost:3000/monitor` (Observation Timelines), `http://localhost:3000/reports` (CSV/GeoJSON/JSON/GeoTIFF/PDF Reports), `http://localhost:3000/research` (`E0–E5` Benchmarks), or `http://localhost:3000/auth` (Argon2id Auth).
 
 ---
 
