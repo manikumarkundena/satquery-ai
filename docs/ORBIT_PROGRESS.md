@@ -10,9 +10,9 @@
 | **Milestone A** | Safe foundation, isolated DB, antimeridian/AOI safety, unified Orbital design tokens | **Done** | `219060f` |
 | **Milestone B** | Unified product navigation shell, Explorer/Studio continuity, landing polish | **Done** | `219060f` |
 | **Milestone C** | Backend auth (Argon2id + HttpOnly sessions + CSRF), Personal Dashboard, Saved Regions | **Done** | `19910b7` |
-| **Milestone D** | Guided Earth Intelligence Applications (Agri, Water, Urban, Env, Disaster, Research) | **Done** | pending commit |
-| **Milestone E** | Monitor (observation timelines, change tracking) & Reproducible Reports (PDF/CSV/GeoJSON) | **Done** | pending commit |
-| **Milestone F** | AI & Scientific Research (Gemini adapter hardening, E0–E5 comparative research view) | **Pending** | — |
+| **Milestone D** | Guided Earth Intelligence Applications (Agri, Water, Urban, Env, Disaster, Research) | **Done** | `70fd2ac` |
+| **Milestone E** | Monitor (observation timelines, change tracking) & Reproducible Reports (PDF/CSV/GeoJSON) | **Done** | `70fd2ac` |
+| **Milestone F** | AI & Scientific Research (Gemini adapter hardening, E0–E5 comparative research view) | **Done** | pending commit |
 | **Milestone G** | Production Engineering (PostGIS/Postgres, observability, product analytics, Docker/CI) | **Pending** | — |
 | **Milestone H** | Final Regression Suites, Performance/Accessibility Audit, README, & Walkthrough | **Pending** | — |
 
