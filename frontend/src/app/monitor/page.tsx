@@ -1,9 +1,11 @@
 "use client";
 
-import { Activity, Bookmark, CalendarClock, Compass, Layers, Radio } from "lucide-react";
+import { Activity, Bookmark, CalendarClock, Compass, Layers, Radio, RefreshCw, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SatQueryLogo } from "@/components/SatQueryLogo";
+import { searchScenes } from "@/lib/api";
+import { trackOrbitEvent } from "@/lib/analytics";
 import { fetchSavedRegions, type SavedRegion } from "@/lib/authApi";
 
 interface TimelineEvent {
@@ -21,6 +23,46 @@ export default function MonitorPage() {
   const [note, setNote] = useState<string>("");
   const [regions, setRegions] = useState<SavedRegion[]>([]);
   const [loading, setLoading] = useState(true);
+  const [regionChecks, setRegionChecks] = useState<Record<string, string>>({});
+  const [checkingId, setCheckingId] = useState<string | null>(null);
+
+  const handleManualCheck = async (reg: SavedRegion) => {
+    setCheckingId(reg.region_id);
+    trackOrbitEvent("monitor_used", { mode: "manual_check" });
+    try {
+      const end = new Date().toISOString().slice(0, 10);
+      const startDate = new Date();
+      startDate.setUTCDate(startDate.getUTCDate() - 45);
+      const res = await searchScenes({
+        aoi: reg.aoi,
+        start_date: startDate.toISOString().slice(0, 10),
+        end_date: end,
+        max_cloud_cover: 35,
+        collection: "sentinel-2-l1c",
+        limit: 5,
+      });
+      if (res.scenes.length === 0) {
+        setRegionChecks((p) => ({
+          ...p,
+          [reg.region_id]: "No Sentinel-2 L1C scenes ≤35% cloud in last 45 days.",
+        }));
+      } else {
+        const latest = res.scenes[0];
+        const cloudTxt = latest.cloud_cover !== null ? `${latest.cloud_cover.toFixed(1)}%` : "n/a";
+        setRegionChecks((p) => ({
+          ...p,
+          [reg.region_id]: `Latest: ${latest.acquisition_date.slice(0, 10)} (${cloudTxt} cloud, ${res.scenes.length} found)`,
+        }));
+      }
+    } catch {
+      setRegionChecks((p) => ({
+        ...p,
+        [reg.region_id]: "STAC availability check failed — retry in Explorer.",
+      }));
+    } finally {
+      setCheckingId(null);
+    }
+  };
 
   useEffect(() => {
     let cancelled = false;
@@ -112,6 +154,28 @@ export default function MonitorPage() {
           </div>
         )}
 
+        {/* Monitoring Capability Matrix */}
+        <section className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="rounded-xl border border-[#263543] bg-[#0B1420] p-3.5">
+            <div className="font-mono text-[10px] uppercase text-[#69D6A4]">Available Now</div>
+            <div className="mt-1 font-medium text-[#EAF2F8]">Saved Regions &amp; Historical Browsing</div>
+            <p className="mt-1 text-[#A1B3C5]">Inspect persisted analyses and reopen saved areas.</p>
+          </div>
+          <div className="rounded-xl border border-[#263543] bg-[#0B1420] p-3.5">
+            <div className="font-mono text-[10px] uppercase text-[#8BD8F7]">Manual Monitoring</div>
+            <div className="mt-1 font-medium text-[#EAF2F8]">On-Demand STAC Availability Check</div>
+            <p className="mt-1 text-[#A1B3C5]">Query live Sentinel-2 L1C availability for any saved region.</p>
+          </div>
+          <div className="rounded-xl border border-[#E6B86A]/35 bg-[#E6B86A]/8 p-3.5">
+            <div className="font-mono text-[10px] uppercase text-[#E6B86A] flex items-center gap-1">
+              <ShieldAlert className="w-3 h-3" />
+              <span>Not Enabled</span>
+            </div>
+            <div className="mt-1 font-medium text-[#EAF2F8]">Scheduled / Automated Alerts</div>
+            <p className="mt-1 text-[#A1B3C5]">Background cron monitoring &amp; push alerts are not enabled in this release.</p>
+          </div>
+        </section>
+
         {/* Saved Regions Quick Monitor */}
         {regions.length > 0 && (
           <section className="space-y-3">
@@ -138,12 +202,28 @@ export default function MonitorPage() {
                       {reg.name}
                     </h3>
                   </div>
-                  <Link
-                    href={`/workspace?region=${reg.region_id}`}
-                    className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#192B3B] hover:bg-[#22394e] text-xs font-medium text-[#EAF2F8]"
-                  >
-                    <span>Open / Compare in Explorer</span>
-                  </Link>
+                  {regionChecks[reg.region_id] && (
+                    <div className="text-[11px] font-mono text-[#69D6A4] bg-[#05080E]/80 rounded-lg px-2.5 py-1.5 border border-[#263543]">
+                      {regionChecks[reg.region_id]}
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      disabled={checkingId === reg.region_id}
+                      onClick={() => void handleManualCheck(reg)}
+                      className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[#263543] hover:border-[#8BD8F7]/60 text-xs text-[#A1B3C5] hover:text-[#EAF2F8] cursor-pointer disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 ${checkingId === reg.region_id ? "animate-spin" : ""}`} />
+                      <span>Check</span>
+                    </button>
+                    <Link
+                      href={`/workspace?region=${reg.region_id}`}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-[#192B3B] hover:bg-[#22394e] text-xs font-medium text-[#EAF2F8]"
+                    >
+                      <span>Open / Compare</span>
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>

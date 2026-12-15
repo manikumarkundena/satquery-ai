@@ -14,7 +14,9 @@ from backend.schemas.analysis import (
     AnalysisRunRequest,
     AnalysisRunResponse,
 )
+from backend.db.models import UserORM, UserSessionORM
 from backend.services.aoi_validation import AOIValidationError
+from backend.services.auth_service import get_optional_user
 from backend.services.inference_service import (
     BackendInferenceService,
     get_inference_service,
@@ -23,7 +25,11 @@ from backend.services.raster_preprocessing import (
     LiveAcquisitionError,
     PreprocessingCompatibilityError,
 )
-from backend.services.repository import get_analysis_record, list_analysis_history
+from backend.services.repository import (
+    check_analysis_access,
+    get_analysis_record,
+    list_analysis_history,
+)
 from backend.services.stac_client import (
     STACClient,
     STACNetworkError,
@@ -41,9 +47,11 @@ _SAFE_ANALYSIS_ID = re.compile(r"^anl_[0-9a-f]{12}$")
 @router.get("/history", response_model=list[AnalysisHistoryItem])
 def get_analysis_history(
     limit: int = Query(default=25, ge=1, le=100),
+    auth: tuple[UserORM, UserSessionORM] | None = Depends(get_optional_user),
 ) -> list[AnalysisHistoryItem]:
     """List persisted land-cover analysis records in reverse chronological order."""
-    return list_analysis_history(limit=limit)
+    viewer_id = auth[0].user_id if auth else None
+    return list_analysis_history(limit=limit, viewer_user_id=viewer_id)
 
 
 @router.post("/run", response_model=AnalysisRunResponse)
@@ -51,10 +59,14 @@ def run_segmentation_analysis(
     request: AnalysisRunRequest,
     stac_client: STACClient = Depends(get_stac_client),
     inference_service: BackendInferenceService = Depends(get_inference_service),
+    auth: tuple[UserORM, UserSessionORM] | None = Depends(get_optional_user),
 ) -> AnalysisRunResponse:
     """Acquire compatible 13-band L1C imagery for the AOI, run locked MS13 U-Net, and persist."""
+    owner_id = auth[0].user_id if auth else None
     try:
-        return inference_service.run_live_l1c_analysis(request, stac_client)
+        return inference_service.run_live_l1c_analysis(
+            request, stac_client, owner_user_id=owner_id
+        )
     except AOIValidationError as exc:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -89,11 +101,18 @@ def run_segmentation_analysis(
 
 
 @router.get("/{analysis_id}", response_model=AnalysisRunResponse)
-def get_analysis_detail(analysis_id: str) -> AnalysisRunResponse:
+def get_analysis_detail(
+    analysis_id: str,
+    auth: tuple[UserORM, UserSessionORM] | None = Depends(get_optional_user),
+) -> AnalysisRunResponse:
     """Retrieve a persisted analysis record to reopen previous results."""
     if not _SAFE_ANALYSIS_ID.match(analysis_id):
         raise HTTPException(status_code=400, detail="Invalid analysis ID.")
-    record = get_analysis_record(analysis_id)
+    viewer_id = auth[0].user_id if auth else None
+    try:
+        record = get_analysis_record(analysis_id, viewer_user_id=viewer_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     if record is None:
         raise HTTPException(status_code=404, detail="Analysis record not found.")
     return record
@@ -103,10 +122,16 @@ def get_analysis_detail(analysis_id: str) -> AnalysisRunResponse:
 def get_analysis_overlay(
     analysis_id: str,
     inference_service: BackendInferenceService = Depends(get_inference_service),
+    auth: tuple[UserORM, UserSessionORM] | None = Depends(get_optional_user),
 ) -> FileResponse:
     """Serve the transparent WGS84-georeferenced RGBA segmentation overlay PNG."""
     if not _SAFE_ANALYSIS_ID.match(analysis_id):
         raise HTTPException(status_code=400, detail="Invalid analysis ID.")
+    viewer_id = auth[0].user_id if auth else None
+    try:
+        check_analysis_access(analysis_id, viewer_user_id=viewer_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     overlay_path = inference_service.output_root / analysis_id / "overlay.png"
     if not overlay_path.is_file():
         raise HTTPException(status_code=404, detail="Analysis overlay not found.")
@@ -122,10 +147,16 @@ def get_class_highlight_overlay(
     analysis_id: str,
     class_id: int,
     inference_service: BackendInferenceService = Depends(get_inference_service),
+    auth: tuple[UserORM, UserSessionORM] | None = Depends(get_optional_user),
 ) -> FileResponse:
     """Generate and serve a single-class RGBA highlight overlay PNG."""
     if not _SAFE_ANALYSIS_ID.match(analysis_id):
         raise HTTPException(status_code=400, detail="Invalid analysis ID.")
+    viewer_id = auth[0].user_id if auth else None
+    try:
+        check_analysis_access(analysis_id, viewer_user_id=viewer_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     try:
         hl_path, _, _ = inference_service.get_or_create_class_highlight_png(
             analysis_id, class_id
@@ -145,10 +176,16 @@ def get_class_highlight_overlay(
 def download_analysis_geotiff(
     analysis_id: str,
     inference_service: BackendInferenceService = Depends(get_inference_service),
+    auth: tuple[UserORM, UserSessionORM] | None = Depends(get_optional_user),
 ) -> FileResponse:
     """Download the native UTM-georeferenced uint8 segmentation GeoTIFF."""
     if not _SAFE_ANALYSIS_ID.match(analysis_id):
         raise HTTPException(status_code=400, detail="Invalid analysis ID.")
+    viewer_id = auth[0].user_id if auth else None
+    try:
+        check_analysis_access(analysis_id, viewer_user_id=viewer_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
     tif_path = inference_service.output_root / analysis_id / "segmentation.tif"
     if not tif_path.is_file():
         raise HTTPException(status_code=404, detail="Segmentation GeoTIFF not found.")

@@ -7,7 +7,7 @@ import hashlib
 import json
 from typing import Any
 
-from sqlalchemy import desc, select
+from sqlalchemy import desc, or_, select
 
 from backend.db.database import db_session
 from backend.db.models import (
@@ -94,7 +94,9 @@ def _orm_to_analysis_response(
 
 
 def save_analysis_record(
-    result: AnalysisRunResponse, aoi_geojson: dict[str, Any]
+    result: AnalysisRunResponse,
+    aoi_geojson: dict[str, Any],
+    owner_user_id: str | None = None,
 ) -> AnalysisRunResponse:
     """Persist a completed segmentation analysis record."""
     aoi_hash = compute_aoi_hash(aoi_geojson)
@@ -140,18 +142,53 @@ def save_analysis_record(
         quality_warnings_json=json.dumps(result.quality_warnings),
         tensor_diagnostics_json=result.tensor_diagnostics.model_dump_json(),
         created_at=now,
+        owner_user_id=owner_user_id,
     )
     with db_session() as session:
         session.merge(row)
     return result.model_copy(update={"created_at": now.isoformat(), "aoi_geojson": aoi_geojson})
 
 
-def get_analysis_record(analysis_id: str) -> AnalysisRunResponse | None:
+def check_analysis_access(
+    analysis_id: str, viewer_user_id: str | None = None
+) -> None:
+    """Enforce ownership on private analysis records while allowing public/anonymous ones."""
+    with db_session() as session:
+        row = session.get(AnalysisRecordORM, analysis_id)
+        if row is not None and row.owner_user_id is not None:
+            if row.owner_user_id != viewer_user_id:
+                raise PermissionError("You do not have permission to access this analysis.")
+
+
+def get_analysis_record(
+    analysis_id: str, viewer_user_id: str | None = None
+) -> AnalysisRunResponse | None:
     with db_session() as session:
         row = session.get(AnalysisRecordORM, analysis_id)
         if row is None:
             return None
+        if row.owner_user_id is not None and row.owner_user_id != viewer_user_id:
+            raise PermissionError("You do not have permission to access this analysis.")
         return _orm_to_analysis_response(row, reused=False)
+
+
+def claim_anonymous_analyses(analysis_ids: list[str], user_id: str) -> int:
+    """Transfer eligible anonymous analyses (owner_user_id IS NULL) to an authenticated user."""
+    clean_ids = [aid.strip() for aid in analysis_ids if aid and aid.strip()][:50]
+    if not clean_ids:
+        return 0
+    with db_session() as session:
+        rows = (
+            session.query(AnalysisRecordORM)
+            .filter(
+                AnalysisRecordORM.analysis_id.in_(clean_ids),
+                AnalysisRecordORM.owner_user_id.is_(None),
+            )
+            .all()
+        )
+        for row in rows:
+            row.owner_user_id = user_id
+        return len(rows)
 
 
 def find_matching_analysis(
@@ -176,10 +213,20 @@ def find_matching_analysis(
         return _orm_to_analysis_response(row, reused=True)
 
 
-def list_analysis_history(limit: int = 25) -> list[AnalysisHistoryItem]:
+def list_analysis_history(
+    limit: int = 25, viewer_user_id: str | None = None
+) -> list[AnalysisHistoryItem]:
     with db_session() as session:
+        if viewer_user_id:
+            visibility_filter = or_(
+                AnalysisRecordORM.owner_user_id.is_(None),
+                AnalysisRecordORM.owner_user_id == viewer_user_id,
+            )
+        else:
+            visibility_filter = AnalysisRecordORM.owner_user_id.is_(None)
         stmt = (
             select(AnalysisRecordORM)
+            .where(visibility_filter)
             .order_by(desc(AnalysisRecordORM.created_at))
             .limit(limit)
         )

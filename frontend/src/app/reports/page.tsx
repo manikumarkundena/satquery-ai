@@ -191,6 +191,13 @@ export default function ReportsPage() {
 
                   <div className="flex flex-wrap gap-2 print:hidden">
                     <a
+                      href={`/api/v1/reports/${selected.analysis_id}/export?format=html`}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263543] bg-[#05080E] hover:border-[#8BD8F7]/60 text-xs"
+                    >
+                      <Download className="w-3.5 h-3.5 text-[#8BD8F7]" />
+                      <span>HTML</span>
+                    </a>
+                    <a
                       href={`/api/v1/reports/${selected.analysis_id}/export?format=csv`}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263543] bg-[#05080E] hover:border-[#8BD8F7]/60 text-xs"
                     >
@@ -291,6 +298,11 @@ export default function ReportsPage() {
                   </div>
                   <p className="text-[#A1B3C5] leading-relaxed print:text-gray-700">
                     {selected.prediction_disclaimer}
+                  </p>
+                  <p className="text-[11px] text-[#6F8398] pt-1 print:text-gray-600">
+                    Access control: Reports created under an authenticated account are restricted to
+                    that account; public/anonymous demonstrations remain accessible without sign-in.
+                    Public share links are not enabled.
                   </p>
                 </div>
               </article>

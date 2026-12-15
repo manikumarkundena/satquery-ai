@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from backend.db.database import db_session
 from backend.db.models import UserORM, UserSessionORM
+from backend.services.repository import claim_anonymous_analyses
 from backend.services.auth_service import (
     authenticate_user,
     clear_auth_cookies,
@@ -46,6 +47,10 @@ class DeleteAccountRequest(BaseModel):
     password: str = Field(..., min_length=1, max_length=128)
 
 
+class ClaimWorkRequest(BaseModel):
+    analysis_ids: list[str] = Field(default_factory=list, max_length=50)
+
+
 def _user_payload(user: UserORM, csrf_token: str | None = None) -> dict[str, Any]:
     try:
         prefs = json.loads(user.preferences_json or "{}")
@@ -63,7 +68,13 @@ def _user_payload(user: UserORM, csrf_token: str | None = None) -> dict[str, Any
 
 
 @router.post("/register", status_code=201)
-def register(request: RegisterRequest, response: Response) -> dict[str, Any]:
+def register(
+    request: RegisterRequest,
+    response: Response,
+    satquery_session: str | None = Cookie(default=None),
+) -> dict[str, Any]:
+    if satquery_session:
+        revoke_session(satquery_session)
     try:
         user = create_user_account(request.email, request.display_name, request.password)
     except ValueError as exc:
@@ -73,12 +84,30 @@ def register(request: RegisterRequest, response: Response) -> dict[str, Any]:
 
 
 @router.post("/login")
-def login(request: LoginRequest, response: Response) -> dict[str, Any]:
+def login(
+    request: LoginRequest,
+    response: Response,
+    satquery_session: str | None = Cookie(default=None),
+) -> dict[str, Any]:
     user = authenticate_user(request.email, request.password)
     if user is None:
         raise HTTPException(status_code=401, detail="Invalid email or password.")
+    if satquery_session:
+        revoke_session(satquery_session)
     csrf = issue_session(response, user.user_id)
     return _user_payload(user, csrf)
+
+
+@router.post("/claim-work")
+def claim_anonymous_work(
+    body: ClaimWorkRequest,
+    auth: tuple[UserORM, UserSessionORM] = Depends(require_authenticated_user),
+    _: None = Depends(require_csrf),
+) -> dict[str, Any]:
+    """Transfer eligible anonymous analyses to the authenticated user's account."""
+    user, _ = auth
+    claimed_count = claim_anonymous_analyses(body.analysis_ids, user.user_id)
+    return {"claimed_count": claimed_count}
 
 
 @router.post("/logout")

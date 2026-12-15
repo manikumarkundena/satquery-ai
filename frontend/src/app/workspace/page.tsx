@@ -18,6 +18,7 @@ import {
   HumanResultPanel,
   type ActiveResultKind,
 } from "@/components/workspace/HumanResultPanel";
+import { trackOrbitEvent } from "@/lib/analytics";
 import {
   buildDefaultExplorationPolygon,
   computeLocalAOIMetrics,
@@ -233,6 +234,7 @@ export default function WorkspacePage() {
 
   // Support URL deep-linking (?mode=studio, ?region=<id>, ?analysis=<id>)
   useEffect(() => {
+    trackOrbitEvent("workspace_launch");
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get("mode") === "studio") {
