@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Bookmark,
   Building2,
   CalendarClock,
   CheckCircle2,
@@ -69,6 +70,8 @@ interface ExplorePanelProps {
   onOpenResult?: () => void;
   onResumePendingQuestion?: () => void;
   onDismissPendingQuestion?: () => void;
+  onSaveRegion?: () => void;
+  regionSavedNotice?: string | null;
   onSwitchToAdvanced: () => void;
 }
 
@@ -166,6 +169,8 @@ export function ExplorePanel({
   onOpenResult,
   onResumePendingQuestion,
   onDismissPendingQuestion,
+  onSaveRegion,
+  regionSavedNotice,
   onSwitchToAdvanced,
 }: ExplorePanelProps) {
   const [subTab, setSubTab] = useState<"explore" | "history">("explore");
@@ -345,6 +350,18 @@ export function ExplorePanel({
                     <Trash2 className="w-2.5 h-2.5" />
                   </button>
                 </div>
+              )}
+
+              {aoiMetrics && onSaveRegion && (
+                <button
+                  type="button"
+                  onClick={onSaveRegion}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#192B3B]/75 hover:bg-[#192B3B] text-[11px] text-[#8BD8F7] transition-colors cursor-pointer"
+                  title="Save region to Personal Dashboard"
+                >
+                  <Bookmark className="w-3 h-3" />
+                  <span>{regionSavedNotice || "Save"}</span>
+                </button>
               )}
             </div>
           )}

@@ -18,6 +18,8 @@ _HEAVY_PREFIXES = (
     "/api/v1/multimodal/sar/analyze",
     "/api/v1/multimodal/fusion/analyze",
     "/api/v1/jobs",
+    "/api/v1/auth/login",
+    "/api/v1/auth/register",
 )
 
 _LLM_PREFIXES = (

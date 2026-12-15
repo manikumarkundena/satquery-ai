@@ -7,12 +7,14 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api import (
     routes_analysis,
+    routes_auth,
     routes_geocode,
     routes_health,
     routes_intelligence,
     routes_jobs,
     routes_model,
     routes_multimodal,
+    routes_regions,
     routes_scenes,
 )
 from backend.core.config import get_settings
@@ -52,6 +54,8 @@ def create_app() -> FastAPI:
 
     prefix = settings.api_prefix
     app.include_router(routes_health.router, prefix=prefix)
+    app.include_router(routes_auth.router, prefix=prefix)
+    app.include_router(routes_regions.router, prefix=prefix)
     app.include_router(routes_scenes.router, prefix=prefix)
     app.include_router(routes_analysis.router, prefix=prefix)
     app.include_router(routes_intelligence.router, prefix=prefix)

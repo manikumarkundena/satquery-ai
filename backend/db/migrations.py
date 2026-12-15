@@ -69,6 +69,20 @@ def run_migrations(engine: Engine) -> list[str]:
             )
             applied_now.append("v003_phase4_conversations")
 
+        # v004: ORBIT Auth (users, user_sessions), saved_regions, and analysis owner_user_id
+        if "v004_orbit_auth_and_regions" not in existing_versions:
+            ar_cols = {col["name"] for col in insp.get_columns("analysis_records")}
+            if "owner_user_id" not in ar_cols:
+                conn.execute(
+                    text("ALTER TABLE analysis_records ADD COLUMN owner_user_id VARCHAR(32)")
+                )
+            _record_migration(
+                conn,
+                "v004_orbit_auth_and_regions",
+                "Add users, user_sessions, saved_regions tables and analysis_records.owner_user_id",
+            )
+            applied_now.append("v004_orbit_auth_and_regions")
+
     if applied_now:
         logger.info("Applied database migrations: %s", ", ".join(applied_now))
     return applied_now

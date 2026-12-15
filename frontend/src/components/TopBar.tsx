@@ -218,7 +218,13 @@ export function TopBar({
           })}
         </div>
 
-        {/* Research Link */}
+        {/* Dashboard & Research Links */}
+        <Link
+          href="/dashboard"
+          className="hidden lg:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#A1B3C5] hover:text-[#EAF2F8] hover:bg-[#0B1420] transition-colors"
+        >
+          Dashboard
+        </Link>
         <Link
           href="/#research"
           className="hidden lg:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#A1B3C5] hover:text-[#EAF2F8] hover:bg-[#0B1420] transition-colors"

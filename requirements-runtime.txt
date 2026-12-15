@@ -10,6 +10,7 @@ alembic==1.20.1
 psycopg==3.3.10
 psycopg-binary==3.3.10
 httpx==0.29.0
+argon2-cffi==25.1.0
 numpy==2.2.6
 pillow==13.0.0
 pyproj==3.8.0

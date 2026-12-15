@@ -23,6 +23,11 @@ import {
   validateLocalAOI,
 } from "@/lib/aoi";
 import {
+  createSavedRegion,
+  fetchCurrentUser,
+  fetchSavedRegions,
+} from "@/lib/authApi";
+import {
   APIError,
   compareTemporalObservations,
   computeSpectralIndex,
@@ -121,6 +126,7 @@ export default function WorkspacePage() {
     query: string;
     needs: "location" | "area";
   } | null>(null);
+  const [regionSavedNotice, setRegionSavedNotice] = useState<string | null>(null);
   const [mapProjection, setMapProjection] = useState<MapProjectionMode>("globe");
   const [showGuidedTour, setShowGuidedTour] = useState(false);
   const cancelExploreRef = useRef(false);
@@ -222,12 +228,62 @@ export default function WorkspacePage() {
     refreshHistory();
   }, [refreshHistory]);
 
-  // Support URL deep-linking (?mode=studio)
+  // Support URL deep-linking (?mode=studio, ?region=<id>, ?analysis=<id>)
   useEffect(() => {
     try {
       const params = new URLSearchParams(window.location.search);
       if (params.get("mode") === "studio") {
         setWorkspaceMode("advanced");
+      }
+      const regionId = params.get("region");
+      if (regionId) {
+        fetchSavedRegions()
+          .then((resp) => {
+            const match = resp.regions.find((r) => r.region_id === regionId);
+            if (match) {
+              const metrics = computeLocalAOIMetrics(match.aoi);
+              setAoiGeometry(match.aoi);
+              setAoiMetrics(metrics);
+              setCurrentLocationName(match.name);
+              setFlyToTarget({
+                lat: metrics.centroid[1],
+                lon: metrics.centroid[0],
+                bbox: metrics.bbox,
+                nonce: Date.now(),
+              });
+            }
+          })
+          .catch(() => {});
+      }
+      const analysisId = params.get("analysis");
+      if (analysisId) {
+        fetchAnalysisById(analysisId)
+          .then((res) => {
+            setAnalysisResult(res);
+            setActiveOverlay({
+              url: res.overlay_url,
+              coordinates: res.overlay_coordinates_wgs84,
+              label: `Persisted: ${res.acquisition_date} (${res.scene_id})`,
+              kind: "segmentation",
+            });
+            setShowSegOverlay(true);
+            setActiveResultKind("segmentation");
+            setInspectorOpen(true);
+            const c = res.overlay_coordinates_wgs84;
+            const lons = c.map((p) => p[0]);
+            const lats = c.map((p) => p[1]);
+            const minLon = Math.min(...lons);
+            const maxLon = Math.max(...lons);
+            const minLat = Math.min(...lats);
+            const maxLat = Math.max(...lats);
+            setFlyToTarget({
+              lat: (minLat + maxLat) / 2,
+              lon: (minLon + maxLon) / 2,
+              bbox: [minLon, minLat, maxLon, maxLat],
+              nonce: Date.now(),
+            });
+          })
+          .catch(() => {});
       }
     } catch {
       // Ignore
@@ -1222,6 +1278,23 @@ export default function WorkspacePage() {
                 }
               }}
               onDismissPendingQuestion={() => setPendingQuestion(null)}
+              onSaveRegion={async () => {
+                if (!aoiGeometry) return;
+                const me = await fetchCurrentUser().catch(() => ({ authenticated: false }));
+                if (!me.authenticated) {
+                  window.location.href = "/auth";
+                  return;
+                }
+                const label = currentLocationName || "Saved Region";
+                await createSavedRegion({
+                  name: label,
+                  objective: "vegetation",
+                  aoi: aoiGeometry,
+                });
+                setRegionSavedNotice("Saved!");
+                window.setTimeout(() => setRegionSavedNotice(null), 2500);
+              }}
+              regionSavedNotice={regionSavedNotice}
               onSwitchToAdvanced={() => setWorkspaceMode("advanced")}
             />
           ) : (
