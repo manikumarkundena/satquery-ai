@@ -12,8 +12,8 @@
 | **Milestone C** | Backend auth (Argon2id + HttpOnly sessions + CSRF), Personal Dashboard, Saved Regions | **Done** | `19910b7` |
 | **Milestone D** | Guided Earth Intelligence Applications (Agri, Water, Urban, Env, Disaster, Research) | **Done** | `70fd2ac` |
 | **Milestone E** | Monitor (observation timelines, change tracking) & Reproducible Reports (PDF/CSV/GeoJSON) | **Done** | `70fd2ac` |
-| **Milestone F** | AI & Scientific Research (Gemini adapter hardening, E0–E5 comparative research view) | **Done** | pending commit |
-| **Milestone G** | Production Engineering (PostGIS/Postgres, observability, product analytics, Docker/CI) | **Pending** | — |
+| **Milestone F** | AI & Scientific Research (Gemini adapter hardening, E0–E5 comparative research view) | **Done** | `7d7ff21` |
+| **Milestone G** | Production Engineering (PostGIS/Postgres, observability, product analytics, Docker/CI) | **Done** | pending commit |
 | **Milestone H** | Final Regression Suites, Performance/Accessibility Audit, README, & Walkthrough | **Pending** | — |
 
 ## Scientific & Blockers Status

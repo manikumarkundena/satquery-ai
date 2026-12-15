@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+import logging
+import time
+import uuid
+
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from backend.api import (
@@ -44,6 +48,25 @@ def create_app() -> FastAPI:
             llm_daily_limit=settings.llm_daily_limit,
         )
         app.add_middleware(RateLimitMiddleware, limiter=limiter)
+
+    obs_logger = logging.getLogger("satquery.http")
+
+    @app.middleware("http")
+    async def request_correlation_middleware(request: Request, call_next):
+        req_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:16]
+        t0 = time.perf_counter()
+        response = await call_next(request)
+        elapsed_ms = (time.perf_counter() - t0) * 1000.0
+        response.headers["X-Request-ID"] = req_id
+        obs_logger.info(
+            "%s %s status=%s duration_ms=%.1f request_id=%s",
+            request.method,
+            request.url.path,
+            response.status_code,
+            elapsed_ms,
+            req_id,
+        )
+        return response
 
     app.add_middleware(
         CORSMiddleware,
