@@ -181,7 +181,7 @@ export default function ReportsPage() {
                       <FileText className="w-3.5 h-3.5" />
                       <span>SatQuery AI Analytical Report</span>
                     </div>
-                    <h2 className="mt-1 font-display text-2xl font-medium">
+                    <h2 className="mt-1 font-display text-lg sm:text-2xl font-medium break-all">
                       {selected.scene_id}
                     </h2>
                     <p className="mt-1 font-mono text-xs text-[#A1B3C5] print:text-gray-600">

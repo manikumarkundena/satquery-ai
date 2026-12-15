@@ -159,7 +159,9 @@ export default function ResearchPage() {
           <div className="flex items-center justify-between flex-wrap gap-2">
             <h2 className="font-display text-lg font-medium flex items-center gap-2">
               <Beaker className="w-4 h-4 text-[#8BD8F7]" />
-              <span>Phase V Controlled Benchmark (`val_select`, 690 patches)</span>
+              <span>
+                Phase V Controlled Benchmark (<code className="font-mono text-[#8BD8F7]">val_select</code>, 690 patches)
+              </span>
             </h2>
             <span className="font-mono text-[11px] text-[#6F8398]">
               Source: experiments/phase5/robustness_matrix.json
@@ -217,7 +219,7 @@ export default function ResearchPage() {
         <section className="rounded-2xl border border-[#263543] bg-[#0B1420] p-6 space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <h2 className="font-display text-lg font-medium">
-              E5 Post-Hoc Confidence Calibration (`val_cal`, 296 patches, 5-fold OOF)
+              E5 Post-Hoc Confidence Calibration (<code className="font-mono text-[#8BD8F7]">val_cal</code>, 296 patches, 5-fold OOF)
             </h2>
             <span className="font-mono text-[11px] text-[#6F8398]">
               Source: experiments/phase5/E5_calibration_e4.json
