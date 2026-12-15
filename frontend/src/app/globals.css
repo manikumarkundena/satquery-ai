@@ -13,10 +13,10 @@
    ========================================================================== */
 :root {
   /* Core Surfaces */
-  --orbit-space: #04070d;
+  --orbit-space: #05080e;
   --orbit-navy: #0b1420;
-  --orbit-elevated: #142331;
-  --orbit-surface-glass: rgba(11, 20, 32, 0.84);
+  --orbit-elevated: #192b3b;
+  --orbit-surface-glass: rgba(11, 20, 32, 0.86);
 
   /* Accent & Ink */
   --orbit-cyan: #8bd8f7;

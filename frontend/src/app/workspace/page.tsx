@@ -20,6 +20,7 @@ import {
 import {
   buildDefaultExplorationPolygon,
   computeLocalAOIMetrics,
+  validateLocalAOI,
 } from "@/lib/aoi";
 import {
   APIError,
@@ -221,6 +222,18 @@ export default function WorkspacePage() {
     refreshHistory();
   }, [refreshHistory]);
 
+  // Support URL deep-linking (?mode=studio)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "studio") {
+        setWorkspaceMode("advanced");
+      }
+    } catch {
+      // Ignore
+    }
+  }, []);
+
   const handleAoiChange = useCallback((geom: AOIGeometry | null) => {
     setAoiGeometry(geom);
     setError(null);
@@ -228,15 +241,11 @@ export default function WorkspacePage() {
     if (geom) {
       const metrics = computeLocalAOIMetrics(geom);
       setAoiMetrics(metrics);
-      if (metrics.area_km2 > 100) {
+      const errMsg = validateLocalAOI(metrics);
+      if (errMsg) {
         setExploreError({
-          message: `Selected area (${metrics.area_km2.toFixed(1)} km²) exceeds the 100 km² limit.`,
-          suggestion: "Adjust the boundary to a smaller region (under 100 km²) or click Use Default Area.",
-        });
-      } else if (metrics.area_km2 < 0.01) {
-        setExploreError({
-          message: "Selected area is too small to analyze (minimum 0.01 km²).",
-          suggestion: "Draw a slightly larger boundary or click Use Default Area.",
+          message: errMsg,
+          suggestion: "Adjust the boundary or click Explore this area (~12.25 km²).",
         });
       }
     } else {

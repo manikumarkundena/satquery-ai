@@ -127,7 +127,7 @@ export function TopBar({
             }`}
           >
             <Compass className="w-3 h-3 hidden sm:block" />
-            <span>Explore</span>
+            <span>Explorer</span>
           </button>
           <button
             type="button"
@@ -140,7 +140,7 @@ export function TopBar({
             }`}
           >
             <SlidersHorizontal className="w-3 h-3 hidden sm:block" />
-            <span>Advanced</span>
+            <span>Studio</span>
           </button>
         </div>
 
@@ -217,6 +217,14 @@ export function TopBar({
             );
           })}
         </div>
+
+        {/* Research Link */}
+        <Link
+          href="/#research"
+          className="hidden lg:inline-flex items-center px-2.5 py-1.5 rounded-lg text-[11.5px] text-[#A1B3C5] hover:text-[#EAF2F8] hover:bg-[#0B1420] transition-colors"
+        >
+          Research
+        </Link>
 
         {/* Optional Replayable First-Time Guide */}
         {onOpenGuide && (

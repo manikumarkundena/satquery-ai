@@ -69,9 +69,9 @@ class Settings(BaseSettings):
     config_path: Path = Path("experiments/unet_ms13_wce_dice_e10/config.json")
     output_dir: Path = Path("data/outputs")
 
-    # Persistence (PostgreSQL via SATQUERY_DATABASE_URL, or local SQLite fallback)
+    # Persistence (PostgreSQL via SATQUERY_DATABASE_URL, or isolated ORBIT SQLite DB)
     database_url: str | None = None
-    sqlite_path: Path = Path("data/satquery.db")
+    sqlite_path: Path = Path("data/satquery_orbit.db")
 
     # Async background job engine
     job_max_workers: int = 2

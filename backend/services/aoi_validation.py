@@ -86,6 +86,12 @@ def validate_aoi_geometry(
                 f"Coordinate [{lon}, {lat}] is outside valid WGS84 bounds (lon [-180,180], lat [-90,90])."
             )
 
+    min_lon, min_lat, max_lon, max_lat = geom.bounds
+    if (max_lon - min_lon) > 180.0:
+        raise AOIValidationError(
+            "AOI spans more than 180 degrees of longitude (antimeridian wraparound is not supported in a single polygon)."
+        )
+
     if not geom.is_valid:
         reason = explain_validity(geom)
         raise AOIValidationError(f"AOI geometry is topologically invalid: {reason}.")

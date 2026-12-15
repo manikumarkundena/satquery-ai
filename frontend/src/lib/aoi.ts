@@ -48,6 +48,23 @@ export function computeLocalAOIMetrics(geometry: AOIGeometry): AOIMetrics {
   };
 }
 
+export function validateLocalAOI(metrics: AOIMetrics): string | null {
+  const [minLon, , maxLon] = metrics.bbox;
+  if (maxLon - minLon > 180) {
+    return "Selected area crosses the antimeridian (>180° longitude span), which is not supported in a single polygon.";
+  }
+  if (metrics.area_km2 > 100) {
+    return `Selected area (${metrics.area_km2.toFixed(1)} km²) exceeds the 100 km² analysis limit.`;
+  }
+  if (metrics.area_km2 < 0.01) {
+    return "Selected area is too small to analyze (minimum 0.01 km²).";
+  }
+  if (Math.abs(metrics.centroid[1]) > 82.0) {
+    return "Selected region is beyond Sentinel-2 orbital coverage limits (|latitude| > 82°).";
+  }
+  return null;
+}
+
 export function formatArea(areaKm2: number): string {
   if (areaKm2 < 1) {
     return `${(areaKm2 * 100).toFixed(1)} ha`;

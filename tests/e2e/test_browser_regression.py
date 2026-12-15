@@ -89,14 +89,14 @@ def run_suite(base_url: str = "http://127.0.0.1:3000") -> dict:
         globe_has_aoi = "12.22 km²" in page.locator("aside").first.inner_text()
         report["checks"]["globe_map_aoi_persistence"] = map_has_aoi and globe_has_aoi
 
-        # 6. Explore -> Advanced mode switching preserving AOI & results
-        page.get_by_role("button", name="Advanced", exact=True).click()
+        # 6. Explorer -> Studio mode switching preserving AOI & results
+        page.get_by_role("button", name="Studio", exact=True).click()
         page.wait_for_timeout(600)
         report["checks"]["explore_to_advanced_preserves_state"] = (
             "MS13 U-Net" in page.locator("body").inner_text()
             and "12.22 km²" in page.locator("body").inner_text()
         )
-        page.get_by_role("button", name="Explore", exact=True).first.click()
+        page.get_by_role("button", name="Explorer", exact=True).first.click()
         page.wait_for_timeout(400)
 
         # 7. Saved analysis reopening
