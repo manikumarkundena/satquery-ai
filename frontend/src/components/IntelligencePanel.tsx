@@ -156,7 +156,7 @@ export function IntelligencePanel({
             htmlFor="nlq-input"
             className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+            <Sparkles className="w-3.5 h-3.5 text-[#8BD8F7]" />
             <span>Multimodal Geospatial Intelligence</span>
           </label>
           <div className="flex items-center gap-1.5">
@@ -167,7 +167,7 @@ export function IntelligencePanel({
               <button
                 type="button"
                 onClick={onResetConversation}
-                className="text-[10px] text-slate-400 hover:text-amber-300 underline cursor-pointer"
+                className="text-[10px] text-slate-400 hover:text-[#8BD8F7] underline cursor-pointer"
               >
                 New
               </button>
@@ -182,14 +182,14 @@ export function IntelligencePanel({
             value={queryText}
             onChange={(e) => setQueryText(e.target.value)}
             placeholder="Ask compound or follow-up questions (optical, SAR, change)…"
-            className="flex-1 rounded bg-[#0a1424] border border-slate-400/20 px-2.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-500/70"
+            className="flex-1 rounded bg-[#0a1424] border border-slate-400/20 px-2.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-[#8BD8F7]/70"
           />
           <button
             type="submit"
             disabled={!queryText.trim() || nlqLoading}
             className={`px-3 py-2 rounded text-xs font-semibold flex items-center gap-1 transition-colors ${
               queryText.trim() && !nlqLoading
-                ? "bg-amber-500 hover:bg-amber-400 text-slate-950 cursor-pointer"
+                ? "bg-[#8BD8F7] hover:bg-[#EAF2F8] text-[#05080E] cursor-pointer"
                 : "bg-slate-700/60 text-slate-400 cursor-not-allowed"
             }`}
             aria-label="Run geospatial query"
@@ -231,7 +231,7 @@ export function IntelligencePanel({
                 type="button"
                 disabled={!hasAoi || !selectedScene || nlqLoading}
                 onClick={() => onRunSpectralIndex(idx)}
-                className="px-2 py-1 rounded bg-[#13233d] hover:border-amber-500/50 border border-slate-400/20 text-[10px] font-mono text-slate-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                className="px-2 py-1 rounded bg-[#13233d] hover:border-[#8BD8F7]/50 border border-slate-400/20 text-[10px] font-mono text-slate-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 {idx}
               </button>
@@ -279,7 +279,7 @@ export function IntelligencePanel({
         {l1cScenes.length >= 2 && (
           <div className="pt-2 border-t border-slate-400/10 space-y-1.5">
             <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1">
-              <GitCompare className="w-3 h-3 text-amber-400" />
+              <GitCompare className="w-3 h-3 text-[#8BD8F7]" />
               <span>Two-Date Corroborated Change</span>
             </span>
             <div className="grid grid-cols-2 gap-1.5">
@@ -318,7 +318,7 @@ export function IntelligencePanel({
                 effectiveBefore === effectiveAfter
               }
               onClick={() => onRunTemporalCompare(effectiveBefore, effectiveAfter)}
-              className="w-full py-1.5 px-2 rounded bg-[#13233d] hover:bg-[#1a3052] border border-amber-500/35 text-[11px] font-medium text-amber-300 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full py-1.5 px-2 rounded bg-[#13233d] hover:bg-[#1a3052] border border-[#8BD8F7]/35 text-[11px] font-medium text-[#8BD8F7] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Compare &amp; Corroborate Dates
             </button>
@@ -330,7 +330,7 @@ export function IntelligencePanel({
       {conversationHistory.length > 2 && (
         <div className="rounded-md bg-[#0a1424] border border-slate-400/15 p-2.5 space-y-1.5">
           <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
-            <MessageSquare className="w-3 h-3 text-amber-400" />
+            <MessageSquare className="w-3 h-3 text-[#8BD8F7]" />
             <span>Conversation Context ({Math.floor(conversationHistory.length / 2)} turns)</span>
           </div>
           <div className="max-h-28 overflow-y-auto space-y-1 pr-1">
@@ -343,7 +343,7 @@ export function IntelligencePanel({
                     : "bg-[#08111f] text-slate-400"
                 }`}
               >
-                <span className="font-mono uppercase mr-1 text-[9px] text-amber-400">
+                <span className="font-mono uppercase mr-1 text-[9px] text-[#8BD8F7]">
                   {t.role === "user" ? "Q:" : "A:"}
                 </span>
                 {t.content.length > 150 ? `${t.content.slice(0, 150)}…` : t.content}
@@ -355,8 +355,8 @@ export function IntelligencePanel({
 
       {/* Live Loading Status */}
       {nlqLoading && (
-        <div className="rounded-md bg-[#0a1424] border border-amber-500/35 p-3 flex items-center gap-2.5 text-xs text-amber-200">
-          <Loader2 className="w-4 h-4 text-amber-400 animate-spin shrink-0" />
+        <div className="rounded-md bg-[#0a1424] border border-[#8BD8F7]/35 p-3 flex items-center gap-2.5 text-xs text-[#EAF2F8]">
+          <Loader2 className="w-4 h-4 text-[#8BD8F7] animate-spin shrink-0" />
           <div>
             <p className="font-medium">Executing deterministic multimodal tools…</p>
             <p className="text-[10px] text-slate-400 mt-0.5">
@@ -822,10 +822,10 @@ export function IntelligencePanel({
 
       {/* Temporal Change Comparison & Corroborated Candidate Reliability Panel */}
       {temporalResult && (
-        <div className="rounded-md bg-[#0a1424] border border-amber-500/35 p-3.5 space-y-3">
+        <div className="rounded-md bg-[#0a1424] border border-[#8BD8F7]/35 p-3.5 space-y-3">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-semibold text-amber-200 flex items-center gap-1.5">
-              <GitCompare className="w-3.5 h-3.5 text-amber-400" />
+            <h4 className="text-xs font-semibold text-[#EAF2F8] flex items-center gap-1.5">
+              <GitCompare className="w-3.5 h-3.5 text-[#8BD8F7]" />
               <span>Temporal Change &amp; Corroboration</span>
             </h4>
             <span className="text-[10px] font-mono text-slate-400">
@@ -838,7 +838,7 @@ export function IntelligencePanel({
           <div className="grid grid-cols-3 gap-1.5 text-center">
             <div className="rounded bg-[#101e34] border border-slate-400/15 p-2">
               <div className="text-[9px] uppercase text-slate-400">Raw Diff</div>
-              <div className="text-xs font-mono font-semibold text-amber-300">
+              <div className="text-xs font-mono font-semibold text-[#8BD8F7]">
                 {temporalResult.changed_percentage.toFixed(1)}%
               </div>
               <div className="text-[9px] font-mono text-slate-500">
@@ -894,13 +894,13 @@ export function IntelligencePanel({
                 />
               </div>
               <div
-                className="absolute top-0 bottom-0 w-0.5 bg-amber-400 pointer-events-none"
+                className="absolute top-0 bottom-0 w-0.5 bg-[#8BD8F7] pointer-events-none"
                 style={{ left: `${wipePercent}%` }}
               />
               <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#08111f]/85 text-[10px] font-mono text-slate-200">
                 Before: {temporalResult.before_date}
               </span>
-              <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#08111f]/85 text-[10px] font-mono text-amber-300">
+              <span className="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded bg-[#08111f]/85 text-[10px] font-mono text-[#8BD8F7]">
                 After: {temporalResult.after_date}
               </span>
             </div>
@@ -913,7 +913,7 @@ export function IntelligencePanel({
                 max={100}
                 value={wipePercent}
                 onChange={(e) => setWipePercent(Number(e.target.value))}
-                className="flex-1 accent-amber-500 cursor-pointer"
+                className="flex-1 accent-[#8BD8F7] cursor-pointer"
               />
               <span>After</span>
             </div>
@@ -947,7 +947,7 @@ export function IntelligencePanel({
                   kind: "temporal_change",
                 })
               }
-              className="py-1.5 px-1.5 rounded bg-[#13233d] hover:border-amber-500/50 border border-slate-400/20 text-[10px] text-slate-200 cursor-pointer"
+              className="py-1.5 px-1.5 rounded bg-[#13233d] hover:border-[#8BD8F7]/50 border border-slate-400/20 text-[10px] text-slate-200 cursor-pointer"
             >
               Raw Diff
             </button>

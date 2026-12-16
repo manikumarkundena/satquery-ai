@@ -196,7 +196,7 @@ export function SearchSidebar({
           {/* Observation Sensor Mode */}
           <section className="space-y-1.5">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <Radio className="w-3.5 h-3.5 text-amber-400" />
+              <Radio className="w-3.5 h-3.5 text-[#8BD8F7]" />
               <span>Observation Sensor Mode</span>
             </h2>
             <div className="grid grid-cols-3 gap-1 p-1 rounded-md bg-[#0a1424] border border-slate-400/15">
@@ -213,7 +213,7 @@ export function SearchSidebar({
                   onClick={() => onObservationModeChange(m.id)}
                   className={`py-1.5 px-2 rounded text-[11px] font-medium transition-colors cursor-pointer ${
                     observationMode === m.id
-                      ? "bg-amber-500 text-slate-950 font-semibold"
+                      ? "bg-[#8BD8F7] text-[#05080E] font-semibold"
                       : "text-slate-300 hover:text-slate-100 hover:bg-[#13233d]"
                   }`}
                 >
@@ -230,7 +230,7 @@ export function SearchSidebar({
                 1. Area of Interest (AOI)
               </h2>
               {aoiMetrics && (
-                <span className="text-[11px] font-mono text-amber-400">
+                <span className="text-[11px] font-mono text-[#8BD8F7]">
                   {formatArea(aoiMetrics.area_km2)}
                 </span>
               )}
@@ -242,8 +242,8 @@ export function SearchSidebar({
                 onClick={onStartDraw}
                 className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded text-xs font-medium border transition-colors cursor-pointer ${
                   drawMode === "polygon"
-                    ? "bg-amber-500/20 border-amber-500 text-amber-300"
-                    : "bg-[#13233d] border-slate-400/15 text-slate-200 hover:border-amber-500/40"
+                    ? "bg-[#8BD8F7]/15 border-[#8BD8F7] text-[#8BD8F7]"
+                    : "bg-[#13233d] border-slate-400/15 text-slate-200 hover:border-[#8BD8F7]/50"
                 }`}
               >
                 <Pentagon className="w-3.5 h-3.5" />
@@ -255,9 +255,9 @@ export function SearchSidebar({
                 disabled={!aoiMetrics}
                 className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded text-xs font-medium border transition-colors ${
                   drawMode === "select"
-                    ? "bg-amber-500/20 border-amber-500 text-amber-300 cursor-pointer"
+                    ? "bg-[#8BD8F7]/15 border-[#8BD8F7] text-[#8BD8F7] cursor-pointer"
                     : aoiMetrics
-                    ? "bg-[#13233d] border-slate-400/15 text-slate-200 hover:border-amber-500/40 cursor-pointer"
+                    ? "bg-[#13233d] border-slate-400/15 text-slate-200 hover:border-[#8BD8F7]/50 cursor-pointer"
                     : "bg-[#101c30] border-slate-400/10 text-slate-500 cursor-not-allowed"
                 }`}
               >
@@ -307,7 +307,7 @@ export function SearchSidebar({
               </div>
             ) : (
               <div className="rounded-md bg-[#0a1424] border border-dashed border-slate-400/20 p-3 text-xs text-slate-400 leading-relaxed">
-                Click <span className="text-amber-400 font-medium">Draw</span> and click
+                Click <span className="text-[#8BD8F7] font-medium">Draw</span> and click
                 points on the map to outline your area of interest. Click the first vertex
                 (or double-click) to close the polygon.
               </div>
@@ -348,7 +348,7 @@ export function SearchSidebar({
                   value={startDate}
                   onChange={(e) => onStartDateChange(e.target.value)}
                   required
-                  className="w-full rounded bg-[#0a1424] border border-slate-400/20 px-2.5 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500/70"
+                  className="w-full rounded bg-[#0a1424] border border-slate-400/20 px-2.5 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-[#8BD8F7]/70"
                 />
               </label>
               <label className="block space-y-1">
@@ -358,7 +358,7 @@ export function SearchSidebar({
                   value={endDate}
                   onChange={(e) => onEndDateChange(e.target.value)}
                   required
-                  className="w-full rounded bg-[#0a1424] border border-slate-400/20 px-2.5 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-amber-500/70"
+                  className="w-full rounded bg-[#0a1424] border border-slate-400/20 px-2.5 py-1.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-[#8BD8F7]/70"
                 />
               </label>
             </div>
@@ -393,7 +393,7 @@ export function SearchSidebar({
                       onMaxCloudCoverChange(Math.max(0, Math.min(100, num)));
                     }
                   }}
-                  className="w-14 text-right rounded bg-[#0a1424] border border-slate-400/20 px-1.5 py-0.5 text-xs font-mono text-amber-400 focus:outline-none focus:border-amber-500/70"
+                  className="w-14 text-right rounded bg-[#0a1424] border border-slate-400/20 px-1.5 py-0.5 text-xs font-mono text-[#8BD8F7] focus:outline-none focus:border-[#8BD8F7]/70"
                 />
                 <span className="text-xs font-mono text-slate-400">%</span>
               </div>
@@ -406,7 +406,7 @@ export function SearchSidebar({
               step={1}
               value={maxCloudCover}
               onChange={(e) => onMaxCloudCoverChange(Number(e.target.value))}
-              className="w-full accent-amber-500 cursor-pointer"
+              className="w-full accent-[#8BD8F7] cursor-pointer"
             />
             <div className="flex justify-between text-[10px] font-mono text-slate-500">
               <span>0% Clear</span>
@@ -429,7 +429,7 @@ export function SearchSidebar({
               id="stac-collection"
               value={collection}
               onChange={(e) => onCollectionChange(e.target.value)}
-              className="w-full rounded bg-[#0a1424] border border-slate-400/20 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-amber-500/70"
+              className="w-full rounded bg-[#0a1424] border border-slate-400/20 px-2.5 py-2 text-xs text-slate-100 focus:outline-none focus:border-[#8BD8F7]/70"
             >
               {(collections.length > 0
                 ? collections
@@ -474,7 +474,7 @@ export function SearchSidebar({
               disabled={!canSearch}
               className={`w-full py-2.5 px-4 rounded-md text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
                 canSearch
-                  ? "bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md cursor-pointer"
+                  ? "bg-[#8BD8F7] hover:bg-[#EAF2F8] text-[#05080E] shadow-md cursor-pointer"
                   : "bg-slate-700/50 text-slate-400 cursor-not-allowed"
               }`}
             >
@@ -532,7 +532,7 @@ export function SearchSidebar({
                         <span className="text-[11px] font-mono font-semibold text-cyan-200">
                           S2 {item.optical_date} + S1 {item.sar_date}
                         </span>
-                        <span className="text-[10px] font-mono text-amber-300">
+                        <span className="text-[10px] font-mono text-[#8BD8F7]">
                           {item.joint_valid_area_km2.toFixed(2)} km²
                         </span>
                       </div>
@@ -561,7 +561,7 @@ export function SearchSidebar({
                         <span className="text-[11px] font-mono font-semibold text-violet-200">
                           {item.acquisition_date} · {item.orbit_direction ?? "SAR"}
                         </span>
-                        <span className="text-[10px] font-mono text-amber-300">
+                        <span className="text-[10px] font-mono text-[#8BD8F7]">
                           {item.valid_area_km2.toFixed(2)} km²
                         </span>
                       </div>
@@ -587,13 +587,13 @@ export function SearchSidebar({
                       key={item.analysis_id}
                       type="button"
                       onClick={() => onReopenAnalysis(item.analysis_id)}
-                      className="w-full text-left rounded-md bg-[#0a1424] hover:bg-[#13233d] border border-slate-400/15 hover:border-amber-500/45 p-3 space-y-1.5 transition-colors cursor-pointer"
+                      className="w-full text-left rounded-md bg-[#0a1424] hover:bg-[#13233d] border border-slate-400/15 hover:border-[#8BD8F7]/50 p-3 space-y-1.5 transition-colors cursor-pointer"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-xs font-mono font-semibold text-slate-100">
                           {item.acquisition_date}
                         </span>
-                        <span className="text-[10px] font-mono text-amber-300">
+                        <span className="text-[10px] font-mono text-[#8BD8F7]">
                           {item.valid_area_km2.toFixed(2)} km²
                         </span>
                       </div>
@@ -642,7 +642,7 @@ export function SearchSidebar({
               aria-label="Sort scenes"
               value={sortBy}
               onChange={(e) => onSortByChange(e.target.value as SortOption)}
-              className="rounded bg-[#13233d] border border-slate-400/20 px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-amber-500/60"
+              className="rounded bg-[#13233d] border border-slate-400/20 px-2 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-[#8BD8F7]/70"
             >
               <option value="balanced">Sort: Best Balanced</option>
               <option value="cloud_asc">Sort: Least Cloudy</option>
@@ -707,7 +707,7 @@ export function SearchSidebar({
 
             {loading ? (
               <div className="h-48 flex flex-col items-center justify-center text-xs text-slate-400 gap-2">
-                <Loader2 className="w-5 h-5 text-amber-400 animate-spin" />
+                <Loader2 className="w-5 h-5 text-[#8BD8F7] animate-spin" />
                 <span>Searching live satellite STAC catalogs…</span>
               </div>
             ) : scenes.length === 0 && sarScenes.length === 0 ? (
@@ -740,7 +740,7 @@ export function SearchSidebar({
                     onMouseLeave={() => onHoverScene(null)}
                     className={`w-full text-left rounded-md border p-2.5 flex gap-3 transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-amber-500/12 border-amber-500/70"
+                        ? "bg-[#8BD8F7]/12 border-[#8BD8F7]/70"
                         : isHovered
                         ? "bg-[#162845] border-slate-400/35"
                         : "bg-[#0a1424] border-slate-400/15 hover:border-slate-400/30"

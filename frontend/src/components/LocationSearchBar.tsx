@@ -115,7 +115,7 @@ export function LocationSearchBar({ onSelectLocation }: LocationSearchBarProps) 
               onClick={() => handleSelect(item)}
               className="w-full text-left px-3 py-2 hover:bg-slate-700/40 border-b border-slate-400/10 last:border-b-0 flex items-start gap-2 transition-colors cursor-pointer"
             >
-              <MapPin className="w-3.5 h-3.5 text-amber-400 mt-0.5 shrink-0" />
+              <MapPin className="w-3.5 h-3.5 text-[#8BD8F7] mt-0.5 shrink-0" />
               <div className="min-w-0">
                 <p className="text-xs text-slate-100 truncate">
                   {item.display_name}

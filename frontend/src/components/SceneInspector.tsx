@@ -254,8 +254,8 @@ export function SceneInspector({
                     onClick={onToggleSegOverlay}
                     className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer ${
                       showSegOverlay
-                        ? "bg-amber-500/20 border-amber-500/60 text-amber-300"
-                        : "bg-[#13233d] border-slate-400/15 text-slate-200 hover:border-amber-500/40"
+                        ? "bg-[#8BD8F7]/15 border-[#8BD8F7]/60 text-[#8BD8F7]"
+                        : "bg-[#13233d] border-slate-400/15 text-slate-200 hover:border-[#8BD8F7]/50"
                     }`}
                   >
                     {showSegOverlay ? (
@@ -282,7 +282,7 @@ export function SceneInspector({
                       value={Math.round(segOpacity * 100)}
                       onChange={(e) => onSegOpacityChange(Number(e.target.value) / 100)}
                       disabled={!showSegOverlay}
-                      className="w-full accent-amber-500 cursor-pointer disabled:opacity-40"
+                      className="w-full accent-[#8BD8F7] cursor-pointer disabled:opacity-40"
                     />
                   </div>
                 </div>
@@ -309,7 +309,7 @@ export function SceneInspector({
                     <button
                       type="button"
                       onClick={() => onHighlightClass(null)}
-                      className="text-[10px] text-amber-400 hover:text-amber-300 underline mb-1 cursor-pointer"
+                      className="text-[10px] text-[#8BD8F7] hover:text-[#EAF2F8] underline mb-1 cursor-pointer"
                     >
                       Reset to all 8 classes
                     </button>
@@ -325,7 +325,7 @@ export function SceneInspector({
                         }
                         className={`w-full text-left p-1 rounded transition-colors cursor-pointer space-y-0.5 ${
                           isHl
-                            ? "bg-amber-500/15 ring-1 ring-amber-500/50"
+                            ? "bg-[#8BD8F7]/15 ring-1 ring-[#8BD8F7]/50"
                             : "hover:bg-slate-800/60"
                         }`}
                         title={`Click to highlight predicted ${cls.class_name} on map`}
@@ -395,7 +395,7 @@ export function SceneInspector({
                   download
                   className="w-full py-2 px-3 rounded bg-[#13233d] hover:bg-[#1a3052] border border-slate-400/20 text-xs font-medium text-slate-100 flex items-center justify-center gap-1.5 transition-colors"
                 >
-                  <Download className="w-3.5 h-3.5 text-amber-400" />
+                  <Download className="w-3.5 h-3.5 text-[#8BD8F7]" />
                   <span>Download Georeferenced GeoTIFF</span>
                 </a>
               </section>
@@ -421,7 +421,7 @@ export function SceneInspector({
                       {scene.processing_level} · {scene.acquisition_date}
                     </div>
                     {scene.cloud_cover != null && (
-                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#08111f]/85 border border-slate-400/20 text-[10px] font-mono text-amber-300">
+                      <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-[#08111f]/85 border border-slate-400/20 text-[10px] font-mono text-[#8BD8F7]">
                         {scene.cloud_cover.toFixed(1)}% Cloud
                       </div>
                     )}
@@ -434,8 +434,8 @@ export function SceneInspector({
                         onClick={onTogglePreviewOverlay}
                         className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium border transition-colors cursor-pointer ${
                           showPreviewOverlay
-                            ? "bg-amber-500/20 border-amber-500/60 text-amber-300"
-                            : "bg-[#13233d] border-slate-400/15 text-slate-200 hover:border-amber-500/40"
+                            ? "bg-[#8BD8F7]/15 border-[#8BD8F7]/60 text-[#8BD8F7]"
+                            : "bg-[#13233d] border-slate-400/15 text-slate-200 hover:border-[#8BD8F7]/50"
                         }`}
                       >
                         {showPreviewOverlay ? (
@@ -461,7 +461,7 @@ export function SceneInspector({
                             onPreviewOpacityChange(Number(e.target.value) / 100)
                           }
                           disabled={!showPreviewOverlay}
-                          className="w-full accent-amber-500 cursor-pointer disabled:opacity-40"
+                          className="w-full accent-[#8BD8F7] cursor-pointer disabled:opacity-40"
                         />
                       </div>
                     </div>
@@ -549,7 +549,7 @@ export function SceneInspector({
                       onClick={onRunSegmentation}
                       className={`w-full py-2.5 px-3 rounded text-xs font-semibold flex items-center justify-center gap-2 transition-colors ${
                         canRun
-                          ? "bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-md cursor-pointer"
+                          ? "bg-[#8BD8F7] hover:bg-[#EAF2F8] text-[#05080E] shadow-md cursor-pointer"
                           : "bg-slate-700/60 text-slate-400 cursor-not-allowed"
                       }`}
                     >
@@ -631,7 +631,7 @@ export function SceneInspector({
                         href={scene.stac_item_url}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-[11px] text-amber-400 hover:text-amber-300 flex items-center gap-1"
+                        className="text-[11px] text-[#8BD8F7] hover:text-[#EAF2F8] flex items-center gap-1"
                       >
                         <span>STAC JSON</span>
                         <ExternalLink className="w-3 h-3" />
@@ -682,10 +682,10 @@ export function SceneInspector({
         ) : baseline ? (
           /* Locked ML Baseline View */
           <>
-            <div className="rounded-md bg-[#0a1424] border border-amber-500/30 p-3.5 space-y-3">
+            <div className="rounded-md bg-[#0a1424] border border-[#8BD8F7]/30 p-3.5 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Cpu className="w-4 h-4 text-amber-400" />
+                  <Cpu className="w-4 h-4 text-[#8BD8F7]" />
                   <h3 className="text-xs font-semibold text-slate-100">
                     Locked Validation Champion
                   </h3>
@@ -696,7 +696,7 @@ export function SceneInspector({
                 </span>
               </div>
 
-              <div className="text-[11px] font-mono text-amber-300 break-all">
+              <div className="text-[11px] font-mono text-[#8BD8F7] break-all">
                 {baseline.checkpoint_path}
               </div>
 

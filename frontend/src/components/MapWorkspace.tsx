@@ -303,13 +303,13 @@ export function MapWorkspace({
         modes: [
           new TerraDrawPolygonMode({
             styles: {
-              fillColor: "#f59e0b",
+              fillColor: "#8BD8F7",
               fillOpacity: 0.18,
-              outlineColor: "#f59e0b",
+              outlineColor: "#8BD8F7",
               outlineWidth: 2.5,
-              closingPointColor: "#fbbf24",
+              closingPointColor: "#EAF2F8",
               closingPointWidth: 5,
-              closingPointOutlineColor: "#08111f",
+              closingPointOutlineColor: "#05080E",
               closingPointOutlineWidth: 1.5,
             },
           }),
@@ -327,17 +327,17 @@ export function MapWorkspace({
               },
             },
             styles: {
-              selectedPolygonColor: "#f59e0b",
+              selectedPolygonColor: "#8BD8F7",
               selectedPolygonFillOpacity: 0.22,
-              selectedPolygonOutlineColor: "#fbbf24",
+              selectedPolygonOutlineColor: "#EAF2F8",
               selectedPolygonOutlineWidth: 2.5,
-              selectionPointColor: "#f8fafc",
+              selectionPointColor: "#EAF2F8",
               selectionPointWidth: 5,
-              selectionPointOutlineColor: "#f59e0b",
+              selectionPointOutlineColor: "#8BD8F7",
               selectionPointOutlineWidth: 2,
-              midPointColor: "#fbbf24",
+              midPointColor: "#8BD8F7",
               midPointWidth: 3.5,
-              midPointOutlineColor: "#08111f",
+              midPointOutlineColor: "#05080E",
               midPointOutlineWidth: 1.5,
             },
           }),
@@ -799,7 +799,7 @@ export function MapWorkspace({
                 }
                 className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded text-xs font-medium transition-colors ${
                   drawMode === "select"
-                    ? "bg-amber-500/25 text-amber-300 border border-amber-500/50 cursor-pointer"
+                    ? "bg-[#8BD8F7]/20 text-[#8BD8F7] border border-[#8BD8F7]/50 cursor-pointer"
                     : hasAoi
                     ? "text-slate-200 hover:bg-slate-700/50 cursor-pointer"
                     : "text-slate-500 cursor-not-allowed"
@@ -839,7 +839,7 @@ export function MapWorkspace({
             </div>
 
             {drawMode === "polygon" && (
-              <div className="px-3 py-1.5 rounded bg-[#08111f]/90 border border-amber-500/40 text-[11px] text-amber-200 shadow-md">
+              <div className="px-3 py-1.5 rounded bg-[#0B1420]/92 border border-[#8BD8F7]/40 text-[11px] text-[#EAF2F8] shadow-md">
                 Click map to place vertices · Click starting point to close polygon
               </div>
             )}
