@@ -20,6 +20,11 @@ import {
 } from "@/components/workspace/HumanResultPanel";
 import { trackOrbitEvent } from "@/lib/analytics";
 import {
+  detectDefaultVisualQuality,
+  saveVisualQuality,
+  type VisualQualityMode,
+} from "@/lib/visualQuality";
+import {
   buildDefaultExplorationPolygon,
   computeLocalAOIMetrics,
   validateLocalAOI,
@@ -107,6 +112,8 @@ export default function WorkspacePage() {
   >([]);
 
   const [workspaceMode, setWorkspaceMode] = useState<WorkspaceMode>("explore");
+  const [visualQuality, setVisualQuality] =
+    useState<VisualQualityMode>("balanced");
   const [activeObjective, setActiveObjective] =
     useState<ExploreObjectiveId | null>("environmental");
   const [activeResultKind, setActiveResultKind] =
@@ -234,6 +241,7 @@ export default function WorkspacePage() {
 
   // Support URL deep-linking (?mode=studio, ?region=<id>, ?analysis=<id>)
   useEffect(() => {
+    setVisualQuality(detectDefaultVisualQuality());
     trackOrbitEvent("workspace_launch");
     try {
       const params = new URLSearchParams(window.location.search);
@@ -1203,6 +1211,11 @@ export default function WorkspacePage() {
         baseline={baseline}
         basemap={basemap}
         onBasemapChange={setBasemap}
+        visualQuality={visualQuality}
+        onVisualQualityChange={(q) => {
+          setVisualQuality(q);
+          saveVisualQuality(q);
+        }}
         onOpenIntelligence={() => {
           if (workspaceMode === "advanced") {
             setInspectorMode("intelligence");
@@ -1387,6 +1400,8 @@ export default function WorkspacePage() {
           segOpacity={segOpacity}
           hasAoi={Boolean(aoiGeometry)}
           aoiGeometry={aoiGeometry}
+          visualQuality={visualQuality}
+          isProcessing={Boolean(processingStage || analysisLoading || nlqLoading)}
           onAoiChange={handleAoiChange}
           onDrawModeChange={setDrawMode}
           onClearAoi={handleClearAoi}

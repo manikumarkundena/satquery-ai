@@ -19,11 +19,13 @@ import { TerraDrawMapLibreGLAdapter } from "terra-draw-maplibre-gl-adapter";
 
 import { LocationSearchBar } from "@/components/LocationSearchBar";
 import { SatQueryLogo } from "@/components/SatQueryLogo";
+import { OrbitalSpaceBackdrop } from "@/components/workspace/OrbitalSpaceBackdrop";
 import {
   ALL_BASEMAP_LAYER_IDS,
   BASEMAP_REGISTRY,
   buildInitialMapStyle,
 } from "@/lib/basemaps";
+import type { VisualQualityMode } from "@/lib/visualQuality";
 import type {
   ActiveMapOverlay,
   AOIGeometry,
@@ -62,6 +64,8 @@ interface MapWorkspaceProps {
   onMapCenterChange?: (center: { lat: number; lon: number }) => void;
   onMapZoomChange?: (zoom: number) => void;
   bottomOverlaySlot?: React.ReactNode;
+  visualQuality?: VisualQualityMode;
+  isProcessing?: boolean;
 }
 
 const EMPTY_FC: GeoJSON.FeatureCollection = {
@@ -93,6 +97,8 @@ export function MapWorkspace({
   onMapCenterChange,
   onMapZoomChange,
   bottomOverlaySlot,
+  visualQuality = "balanced",
+  isProcessing = false,
 }: MapWorkspaceProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -127,6 +133,7 @@ export function MapWorkspace({
   fallbackModesRef.current = fallbackModes;
 
   const tileErrorCountsRef = useRef<Record<string, number>>({});
+  const userInteractedRef = useRef(false);
 
   // Keep latest callbacks in refs to avoid tearing down MapLibre on prop updates
   const onAoiChangeRef = useRef(onAoiChange);
@@ -167,8 +174,18 @@ export function MapWorkspace({
       zoom: 2.3,
       maxTileCacheSize: 512,
       fadeDuration: 150,
+      canvasContextAttributes: { alpha: true },
       attributionControl: { compact: false },
     });
+
+    const suspendIdleRotation = () => {
+      userInteractedRef.current = true;
+    };
+    map.on("mousedown", suspendIdleRotation);
+    map.on("touchstart", suspendIdleRotation);
+    map.on("wheel", suspendIdleRotation);
+    map.on("dragstart", suspendIdleRotation);
+    map.on("zoomstart", suspendIdleRotation);
 
     // Safety reveal timeout so slow tile providers never block the workspace
     const revealTimer = window.setTimeout(() => {
@@ -247,10 +264,10 @@ export function MapWorkspace({
       try {
         map.setProjection({ type: activeProjectionRef.current });
         map.setSky({
-          "sky-color": "#04070D",
+          "sky-color": "rgba(5, 8, 14, 0.0)",
           "horizon-color": "#8BD8F7",
           "sky-horizon-blend": 0.45,
-          "atmosphere-blend": 0.85,
+          "atmosphere-blend": 0.78,
           "horizon-fog-blend": 0.55,
         });
       } catch {
@@ -722,18 +739,86 @@ export function MapWorkspace({
     }
   }, [segOpacity, mapReady]);
 
+  // Intelligent idle globe rotation: pauses immediately on any interaction or active workflow
+  useEffect(() => {
+    const map = mapRef.current;
+    if (
+      !map ||
+      !mapReady ||
+      !earthVisible ||
+      projection !== "globe" ||
+      (visualQuality !== "cinematic" && visualQuality !== "balanced") ||
+      hasAoi ||
+      selectedScene !== null ||
+      activeOverlay !== null ||
+      isProcessing ||
+      drawMode !== "static" ||
+      userInteractedRef.current
+    ) {
+      return;
+    }
+
+    let rafId = 0;
+    let lastTs = performance.now();
+    const rotate = (now: number) => {
+      if (userInteractedRef.current || document.hidden) {
+        rafId = 0;
+        return;
+      }
+      const dt = Math.min(64, now - lastTs);
+      lastTs = now;
+      const center = map.getCenter();
+      map.jumpTo({
+        center: [((center.lng + dt * 0.0022 + 180) % 360) - 180, center.lat],
+      });
+      rafId = window.requestAnimationFrame(rotate);
+    };
+    rafId = window.requestAnimationFrame(rotate);
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [
+    mapReady,
+    earthVisible,
+    projection,
+    visualQuality,
+    hasAoi,
+    selectedScene,
+    activeOverlay,
+    isProcessing,
+    drawMode,
+  ]);
+
   const activeProviderConfig = BASEMAP_REGISTRY[basemap];
   const isFallbackActive = fallbackModes[basemap];
 
   return (
-    <main className="relative flex-1 h-full bg-[#04070D] overflow-hidden">
+    <main className="relative flex-1 h-full bg-[#05080E] overflow-hidden">
+      {/* Living Deep-Space Environment (non-interactive, behind MapLibre 3D globe) */}
+      <OrbitalSpaceBackdrop
+        quality={visualQuality}
+        active={projection === "globe"}
+      />
+
       {/* MapLibre GL Canvas */}
       <div
         ref={containerRef}
-        className={`w-full h-full transition-opacity duration-500 ${
+        className={`relative z-10 w-full h-full transition-opacity duration-500 ${
           earthVisible ? "opacity-100" : "opacity-0"
         }`}
       />
+
+      {/* Truthful Analytical Processing Indicator (mirrors real backend execution) */}
+      {isProcessing && (
+        <div
+          role="status"
+          className="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1.5 rounded-full bg-[#0B1420]/92 border border-[#8BD8F7]/45 text-[11px] font-mono text-[#EAF2F8] shadow-lg flex items-center gap-2"
+        >
+          <span className="w-2 h-2 rounded-full bg-[#8BD8F7] animate-ping" />
+          <span>Acquiring &amp; processing satellite observation…</span>
+        </div>
+      )}
 
       {/* Branded Globe Initialization Curtain (eliminates flat grey -> empty globe flash) */}
       <div

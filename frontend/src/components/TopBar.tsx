@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { SatQueryLogo } from "@/components/SatQueryLogo";
+import type { VisualQualityMode } from "@/lib/visualQuality";
 import type {
   BasemapId,
   HealthResponse,
@@ -26,6 +27,8 @@ interface TopBarProps {
   onWorkspaceModeChange: (mode: WorkspaceMode) => void;
   mapProjection: MapProjectionMode;
   onMapProjectionChange: (proj: MapProjectionMode) => void;
+  visualQuality?: VisualQualityMode;
+  onVisualQualityChange?: (q: VisualQualityMode) => void;
   health: HealthResponse | null;
   baseline: LockedModelBaseline | null;
   basemap: BasemapId;
@@ -53,6 +56,8 @@ export function TopBar({
   baseline,
   basemap,
   onBasemapChange,
+  visualQuality = "balanced",
+  onVisualQualityChange,
   onOpenIntelligence,
   onOpenBaselineModal,
   onOpenGuide,
@@ -243,6 +248,24 @@ export function TopBar({
         >
           Research
         </Link>
+
+        {/* Optional Adaptive Visual Quality Selector */}
+        {onVisualQualityChange && (
+          <select
+            aria-label="Visual quality and motion"
+            value={visualQuality}
+            onChange={(e) =>
+              onVisualQualityChange(e.target.value as VisualQualityMode)
+            }
+            className="hidden xl:block rounded-lg border border-[#263543] bg-[#0B1420] hover:border-[#8BD8F7]/60 px-2 py-1 text-[11px] font-mono text-[#A1B3C5] hover:text-[#EAF2F8] focus:outline-none focus:border-[#8BD8F7] cursor-pointer"
+            title="Adaptive visual quality & motion"
+          >
+            <option value="cinematic">FX: Cinematic</option>
+            <option value="balanced">FX: Balanced</option>
+            <option value="performance">FX: Perf</option>
+            <option value="reduced">FX: Reduced</option>
+          </select>
+        )}
 
         {/* Optional Replayable First-Time Guide */}
         {onOpenGuide && (
