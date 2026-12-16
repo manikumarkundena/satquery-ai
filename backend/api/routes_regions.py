@@ -41,6 +41,9 @@ def _serialize_region(r: SavedRegionORM) -> dict[str, Any]:
         "area_km2": r.area_km2,
         "centroid": json.loads(r.centroid_json),
         "notes": r.notes,
+        "monitoring_paused": bool(getattr(r, "monitoring_paused", False)),
+        "last_checked_at": r.last_checked_at.isoformat() if getattr(r, "last_checked_at", None) else None,
+        "last_scene_id": getattr(r, "last_scene_id", None),
         "created_at": r.created_at.isoformat() if r.created_at else None,
         "updated_at": r.updated_at.isoformat() if r.updated_at else None,
     }
@@ -142,3 +145,60 @@ def delete_saved_region(
         if deleted == 0:
             raise HTTPException(status_code=404, detail="Saved region not found.")
         return {"deleted": True, "region_id": region_id}
+
+
+class RecordMonitorCheckRequest(BaseModel):
+    latest_scene_id: str | None = Field(default=None, max_length=128)
+
+
+@router.post("/{region_id}/monitoring/toggle")
+def toggle_region_monitoring(
+    region_id: str,
+    auth: tuple[UserORM, UserSessionORM] = Depends(require_csrf),
+) -> dict[str, Any]:
+    """Pause or resume manual monitoring status for an owned saved region."""
+    user, _ = auth
+    with db_session() as s:
+        row = (
+            s.query(SavedRegionORM)
+            .filter(
+                SavedRegionORM.region_id == region_id,
+                SavedRegionORM.user_id == user.user_id,
+            )
+            .first()
+        )
+        if row is None:
+            raise HTTPException(status_code=404, detail="Saved region not found.")
+        row.monitoring_paused = not bool(row.monitoring_paused)
+        row.updated_at = datetime.now(timezone.utc)
+        return _serialize_region(row)
+
+
+@router.post("/{region_id}/monitoring/record-check")
+def record_region_monitor_check(
+    region_id: str,
+    body: RecordMonitorCheckRequest,
+    auth: tuple[UserORM, UserSessionORM] = Depends(require_csrf),
+) -> dict[str, Any]:
+    """Persist manual STAC check timestamp and deduplicate latest seen scene_id."""
+    user, _ = auth
+    with db_session() as s:
+        row = (
+            s.query(SavedRegionORM)
+            .filter(
+                SavedRegionORM.region_id == region_id,
+                SavedRegionORM.user_id == user.user_id,
+            )
+            .first()
+        )
+        if row is None:
+            raise HTTPException(status_code=404, detail="Saved region not found.")
+        prev_scene = row.last_scene_id
+        is_new = bool(body.latest_scene_id and body.latest_scene_id != prev_scene)
+        row.last_checked_at = datetime.now(timezone.utc)
+        if body.latest_scene_id:
+            row.last_scene_id = body.latest_scene_id
+        row.updated_at = datetime.now(timezone.utc)
+        payload = _serialize_region(row)
+        payload["is_new_observation"] = is_new
+        return payload

@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import logging
 import re
+import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
 from fastapi.responses import FileResponse
 
 from backend.api.routes_scenes import get_stac_client
+from backend.core.config import get_settings
 from backend.schemas.analysis import (
     AnalysisHistoryItem,
     AnalysisRunRequest,
@@ -16,7 +18,7 @@ from backend.schemas.analysis import (
 )
 from backend.db.models import UserORM, UserSessionORM
 from backend.services.aoi_validation import AOIValidationError
-from backend.services.auth_service import get_optional_user
+from backend.services.auth_service import _hash_token, get_optional_user
 from backend.services.inference_service import (
     BackendInferenceService,
     get_inference_service,
@@ -57,15 +59,32 @@ def get_analysis_history(
 @router.post("/run", response_model=AnalysisRunResponse)
 def run_segmentation_analysis(
     request: AnalysisRunRequest,
+    response: Response,
+    satquery_anon_sid: str | None = Cookie(default=None),
     stac_client: STACClient = Depends(get_stac_client),
     inference_service: BackendInferenceService = Depends(get_inference_service),
     auth: tuple[UserORM, UserSessionORM] | None = Depends(get_optional_user),
 ) -> AnalysisRunResponse:
     """Acquire compatible 13-band L1C imagery for the AOI, run locked MS13 U-Net, and persist."""
     owner_id = auth[0].user_id if auth else None
+    anon_hash: str | None = None
+    if owner_id is None:
+        raw_anon = satquery_anon_sid or secrets.token_urlsafe(24)
+        if not satquery_anon_sid:
+            cfg = get_settings()
+            response.set_cookie(
+                key="satquery_anon_sid",
+                value=raw_anon,
+                httponly=True,
+                samesite="lax",
+                secure=cfg.environment == "production",
+                max_age=7 * 86400,
+                path="/",
+            )
+        anon_hash = _hash_token(raw_anon)
     try:
         return inference_service.run_live_l1c_analysis(
-            request, stac_client, owner_user_id=owner_id
+            request, stac_client, owner_user_id=owner_id, anon_session_hash=anon_hash
         )
     except AOIValidationError as exc:
         raise HTTPException(

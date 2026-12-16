@@ -203,6 +203,7 @@ class BackendInferenceService:
         *,
         progress_callback=None,
         owner_user_id: str | None = None,
+        anon_session_hash: str | None = None,
     ) -> AnalysisRunResponse:
         """Execute (or reuse persisted) end-to-end 13-band L1C segmentation and persist results."""
         t_start = time.perf_counter()
@@ -367,7 +368,10 @@ class BackendInferenceService:
         )
 
         persisted = save_analysis_record(
-            response, normalized_aoi, owner_user_id=owner_user_id
+            response,
+            normalized_aoi,
+            owner_user_id=owner_user_id,
+            anon_session_hash=anon_session_hash,
         )
         _progress(100, "Analysis completed and persisted")
         logger.info(

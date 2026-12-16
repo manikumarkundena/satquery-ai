@@ -28,6 +28,9 @@ export interface SavedRegion {
   area_km2: number;
   centroid: [number, number];
   notes: string;
+  monitoring_paused?: boolean;
+  last_checked_at?: string | null;
+  last_scene_id?: string | null;
   created_at: string | null;
   updated_at: string | null;
 }
@@ -137,6 +140,46 @@ export function deleteSavedRegion(
 ): Promise<{ deleted: boolean; region_id: string }> {
   return authFetch<{ deleted: boolean; region_id: string }>(
     `/regions/${encodeURIComponent(regionId)}`,
+    { method: "DELETE" }
+  );
+}
+
+export function toggleRegionMonitoring(
+  regionId: string
+): Promise<SavedRegion> {
+  return authFetch<SavedRegion>(
+    `/regions/${encodeURIComponent(regionId)}/monitoring/toggle`,
+    { method: "POST" }
+  );
+}
+
+export function recordRegionMonitorCheck(
+  regionId: string,
+  latestSceneId: string | null
+): Promise<SavedRegion & { is_new_observation?: boolean }> {
+  return authFetch<SavedRegion & { is_new_observation?: boolean }>(
+    `/regions/${encodeURIComponent(regionId)}/monitoring/record-check`,
+    {
+      method: "POST",
+      body: JSON.stringify({ latest_scene_id: latestSceneId }),
+    }
+  );
+}
+
+export function createReportShareLink(
+  analysisId: string
+): Promise<{ share_token: string; share_url: string; expires_at: string }> {
+  return authFetch<{ share_token: string; share_url: string; expires_at: string }>(
+    `/reports/${encodeURIComponent(analysisId)}/share`,
+    { method: "POST" }
+  );
+}
+
+export function revokeReportShareLinks(
+  analysisId: string
+): Promise<{ revoked_count: number; analysis_id: string }> {
+  return authFetch<{ revoked_count: number; analysis_id: string }>(
+    `/reports/${encodeURIComponent(analysisId)}/share`,
     { method: "DELETE" }
   );
 }

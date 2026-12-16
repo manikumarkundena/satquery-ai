@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import logging
+from typing import Any
 
-from sqlalchemy import Engine, inspect, text
+from sqlalchemy import Connection, Engine, inspect, text
 
 logger = logging.getLogger("satquery.db.migrations")
 
@@ -21,21 +22,36 @@ def _record_migration(conn, version: str, description: str) -> None:
     )
 
 
-def run_migrations(engine: Engine) -> list[str]:
+def run_migrations(target: Engine | Connection) -> list[str]:
     """Ensure all schema tables and incremental column migrations are applied idempotently."""
     from backend.db.database import Base
     import backend.db.models  # noqa: F401
 
     # 1. Create any tables that do not yet exist (non-destructive)
-    Base.metadata.create_all(bind=engine)
+    Base.metadata.create_all(bind=target)
 
-    applied_now: list[str] = []
-    with engine.begin() as conn:
+    def _apply(conn: Connection) -> list[str]:
+        applied: list[str] = []
         insp = inspect(conn)
         existing_versions = set(
             row[0]
             for row in conn.execute(text("SELECT version FROM schema_migrations")).fetchall()
         )
+        return _apply_steps(conn, insp, existing_versions, applied)
+
+    if isinstance(target, Connection):
+        applied_now = _apply(target)
+    else:
+        with target.begin() as conn:
+            applied_now = _apply(conn)
+
+    if applied_now:
+        logger.info("Applied database migrations: %s", ", ".join(applied_now))
+    return applied_now
+
+
+def _apply_steps(conn: Connection, insp: Any, existing_versions: set[str], applied_now: list[str]) -> list[str]:
+    if True:
 
         # v001: Base Phase III tables recorded
         if "v001_phase3_core_schema" not in existing_versions:
@@ -83,8 +99,46 @@ def run_migrations(engine: Engine) -> list[str]:
             )
             applied_now.append("v004_orbit_auth_and_regions")
 
-    if applied_now:
-        logger.info("Applied database migrations: %s", ", ".join(applied_now))
+        # v005: ORBIT Hardening (anon_session_hash, job ownership/retry/idempotency, monitor pause/dedup, report share tokens)
+        if "v005_orbit_hardening" not in existing_versions:
+            ar_cols = {col["name"] for col in insp.get_columns("analysis_records")}
+            if "anon_session_hash" not in ar_cols:
+                conn.execute(
+                    text("ALTER TABLE analysis_records ADD COLUMN anon_session_hash VARCHAR(64)")
+                )
+            job_cols = {col["name"] for col in insp.get_columns("async_jobs")}
+            if "owner_user_id" not in job_cols:
+                conn.execute(
+                    text("ALTER TABLE async_jobs ADD COLUMN owner_user_id VARCHAR(32)")
+                )
+            if "idempotency_key" not in job_cols:
+                conn.execute(
+                    text("ALTER TABLE async_jobs ADD COLUMN idempotency_key VARCHAR(64)")
+                )
+            if "retry_count" not in job_cols:
+                conn.execute(
+                    text("ALTER TABLE async_jobs ADD COLUMN retry_count INTEGER DEFAULT 0")
+                )
+            reg_cols = {col["name"] for col in insp.get_columns("saved_regions")}
+            if "monitoring_paused" not in reg_cols:
+                conn.execute(
+                    text("ALTER TABLE saved_regions ADD COLUMN monitoring_paused BOOLEAN DEFAULT FALSE")
+                )
+            if "last_checked_at" not in reg_cols:
+                conn.execute(
+                    text("ALTER TABLE saved_regions ADD COLUMN last_checked_at TIMESTAMP")
+                )
+            if "last_scene_id" not in reg_cols:
+                conn.execute(
+                    text("ALTER TABLE saved_regions ADD COLUMN last_scene_id VARCHAR(128)")
+                )
+            _record_migration(
+                conn,
+                "v005_orbit_hardening",
+                "Add anon_session_hash, job ownership/idempotency/retry, monitor pause/dedup, and report_share_tokens",
+            )
+            applied_now.append("v005_orbit_hardening")
+
     return applied_now
 
 

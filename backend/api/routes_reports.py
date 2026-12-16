@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import csv
+from datetime import datetime, timedelta, timezone
 import html
 import io
 import json
 import logging
+import secrets
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query
@@ -17,6 +19,7 @@ from sqlalchemy import or_
 from backend.db.database import db_session
 from backend.db.models import (
     AnalysisRecordORM,
+    ReportShareTokenORM,
     SARAnalysisRecordORM,
     SavedRegionORM,
     SpectralIndexRecordORM,
@@ -24,7 +27,7 @@ from backend.db.models import (
     UserORM,
     UserSessionORM,
 )
-from backend.services.auth_service import get_optional_user
+from backend.services.auth_service import get_optional_user, require_authenticated_user, require_csrf
 from backend.services.repository import get_analysis_record, list_analysis_history
 
 router = APIRouter(tags=["reports-and-monitor"])
@@ -72,8 +75,11 @@ def record_telemetry_event(body: TelemetryEventRequest) -> dict[str, Any]:
 
 
 @router.get("/telemetry/summary")
-def get_telemetry_summary() -> dict[str, Any]:
-    """Return aggregated privacy-safe funnel counts for operational visibility."""
+def get_telemetry_summary(
+    auth: tuple[UserORM, UserSessionORM] = Depends(require_authenticated_user),
+) -> dict[str, Any]:
+    """Return aggregated privacy-safe funnel counts (authenticated access only)."""
+    _ = auth
     return {"counts": dict(_TELEMETRY_COUNTERS)}
 
 
@@ -181,6 +187,13 @@ def get_monitor_timeline(
             }
         )
     for cmp in comparisons:
+        corr = json.loads(cmp.corroboration_json or "{}")
+        corr_pct = corr.get("corroborated_change_pct")
+        corr_str = (
+            f" · Corroborated candidate {corr_pct:.1f}%"
+            if isinstance(corr_pct, (int, float))
+            else ""
+        )
         events.append(
             {
                 "id": cmp.comparison_id,
@@ -189,7 +202,7 @@ def get_monitor_timeline(
                 "scene_id": f"{cmp.before_scene_id} → {cmp.after_scene_id}",
                 "acquisition_date": cmp.after_date,
                 "valid_area_km2": cmp.intersection_valid_area_km2,
-                "summary": f"Raw diff {cmp.changed_percentage:.1f}% ({cmp.before_date} → {cmp.after_date})",
+                "summary": f"Raw predicted diff {cmp.changed_percentage:.1f}%{corr_str} ({cmp.before_date} → {cmp.after_date})",
             }
         )
 
@@ -300,37 +313,7 @@ def export_analysis_report(
         )
 
     if format == "html":
-        rows_html = "".join(
-            f"<tr><td>{html.escape(c.class_name)}</td>"
-            f"<td style='text-align:right'>{c.area_km2:.4f} km²</td>"
-            f"<td style='text-align:right'>{c.percentage_valid:.2f}%</td>"
-            f"<td><div style='background:{html.escape(c.color_hex)};height:10px;width:{max(2.0, min(100.0, c.percentage_valid)):.1f}%;border-radius:3px'></div></td></tr>"
-            for c in rec.class_statistics
-        )
-        html_doc = f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>SatQuery AI Report — {html.escape(rec.analysis_id)}</title>
-<style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:860px;margin:32px auto;padding:0 20px;color:#0f172a;line-height:1.5}}
-h1,h2{{margin:0 0 8px}}table{{width:100%;border-collapse:collapse;margin:16px 0}}th,td{{padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}}
-.meta{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;background:#f8fafc;padding:14px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px}}
-.warn{{background:#fffbeb;border:1px solid #fcd34d;padding:12px;border-radius:8px;font-size:12px;margin-top:16px}}</style></head>
-<body>
-<h1>SatQuery AI — Reproducible Land-Cover Report</h1>
-<p style="color:#475569;font-size:13px">Analysis ID: <code>{html.escape(rec.analysis_id)}</code> · Scene: <code>{html.escape(rec.scene_id)}</code></p>
-<div class="meta">
-  <div><strong>Acquisition Date</strong><br>{html.escape(rec.acquisition_date)}</div>
-  <div><strong>Collection / Level</strong><br>{html.escape(rec.collection)} ({html.escape(rec.processing_level)})</div>
-  <div><strong>CRS / Resolution</strong><br>{html.escape(rec.crs)} · {rec.pixel_resolution_m:.1f} m</div>
-  <div><strong>Valid Area</strong><br>{rec.valid_area_km2:.4f} km²</div>
-  <div><strong>Model Run</strong><br>{html.escape(rec.model_run_name)}</div>
-  <div><strong>Checkpoint SHA-256</strong><br><code>{html.escape((rec.checkpoint_sha256 or '')[:16])}…</code></div>
-</div>
-<h2>Class Area Distribution</h2>
-<table><thead><tr><th>Class</th><th style="text-align:right">Area (km²)</th><th style="text-align:right">Valid Share</th><th>Distribution</th></tr></thead>
-<tbody>{rows_html}</tbody></table>
-<h2>Methodology &amp; Provenance</h2>
-<p style="font-size:13px">Windowed Sentinel-2 L1C 13-band acquisition (B01–B12) with PB04.00+ radiometric offset harmonization, training-derived per-band z-score normalization, and 256×256 tiled inference using the locked DFC2020 MS13 U-Net (4,321,512 parameters; 58.01% validation mIoU).</p>
-<div class="warn"><strong>Scientific Limitations:</strong> {html.escape(rec.prediction_disclaimer)}</div>
-</body></html>"""
+        html_doc = _render_html_report(rec)
         return Response(
             content=html_doc,
             media_type="text/html; charset=utf-8",
@@ -340,3 +323,148 @@ h1,h2{{margin:0 0 8px}}table{{width:100%;border-collapse:collapse;margin:16px 0}
         )
 
     return JSONResponse(content=rec.model_dump())
+
+
+def _render_boundary_svg(aoi_geojson: dict[str, Any] | None) -> str:
+    """Render a clean inline SVG polygon footprint of the AOI boundary."""
+    if not aoi_geojson or aoi_geojson.get("type") != "Polygon":
+        return ""
+    coords = (aoi_geojson.get("coordinates") or [[]])[0]
+    if len(coords) < 3:
+        return ""
+    xs = [float(p[0]) for p in coords]
+    ys = [float(p[1]) for p in coords]
+    min_x, max_x = min(xs), max(xs)
+    min_y, max_y = min(ys), max(ys)
+    span_x = max(max_x - min_x, 1e-6)
+    span_y = max(max_y - min_y, 1e-6)
+    pts = " ".join(
+        f"{12 + ((x - min_x) / span_x) * 156:.1f},{88 - ((y - min_y) / span_y) * 76:.1f}"
+        for x, y in zip(xs, ys)
+    )
+    return (
+        "<svg width='180' height='100' viewBox='0 0 180 100' "
+        "style='background:#0b1420;border-radius:6px;border:1px solid #cbd5e1'>"
+        f"<polygon points='{pts}' fill='rgba(139,216,247,0.28)' stroke='#38bdf8' stroke-width='2'/>"
+        "</svg>"
+    )
+
+
+def _render_html_report(rec: Any) -> str:
+    rows_html = "".join(
+        f"<tr><td>{html.escape(c.class_name)}</td>"
+        f"<td style='text-align:right'>{c.area_km2:.4f} km²</td>"
+        f"<td style='text-align:right'>{c.percentage_valid:.2f}%</td>"
+        f"<td><div style='background:{html.escape(c.color_hex)};height:10px;width:{max(2.0, min(100.0, c.percentage_valid)):.1f}%;border-radius:3px'></div></td></tr>"
+        for c in rec.class_statistics
+    )
+    svg_fp = _render_boundary_svg(getattr(rec, "aoi_geojson", None))
+    bbox = rec.aoi_metrics.bbox if getattr(rec, "aoi_metrics", None) else []
+    bbox_str = ", ".join(f"{v:.4f}" for v in bbox) if bbox else "n/a"
+    return f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SatQuery AI Report — {html.escape(rec.analysis_id)}</title>
+<style>body{{font-family:system-ui,-apple-system,sans-serif;max-width:880px;margin:32px auto;padding:0 20px;color:#0f172a;line-height:1.5}}
+h1,h2{{margin:0 0 8px}}table{{width:100%;border-collapse:collapse;margin:16px 0}}th,td{{padding:8px;border-bottom:1px solid #cbd5e1;font-size:13px}}
+.top{{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:16px}}
+.meta{{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;background:#f8fafc;padding:14px;border:1px solid #e2e8f0;border-radius:8px;font-size:12px}}
+.warn{{background:#fffbeb;border:1px solid #fcd34d;padding:12px;border-radius:8px;font-size:12px;margin-top:16px}}</style></head>
+<body>
+<div class="top">
+  <div>
+    <h1>SatQuery AI — Reproducible Land-Cover Report</h1>
+    <p style="color:#475569;font-size:13px;margin:0">Analysis ID: <code>{html.escape(rec.analysis_id)}</code> · Scene: <code>{html.escape(rec.scene_id)}</code></p>
+    <p style="color:#475569;font-size:12px;margin:4px 0 0">WGS84 BBox: <code>[{html.escape(bbox_str)}]</code></p>
+  </div>
+  {svg_fp}
+</div>
+<div class="meta">
+  <div><strong>Acquisition Date</strong><br>{html.escape(rec.acquisition_date)}</div>
+  <div><strong>Collection / Level</strong><br>{html.escape(rec.collection)} ({html.escape(rec.processing_level)})</div>
+  <div><strong>CRS / Resolution</strong><br>{html.escape(rec.crs)} · {rec.pixel_resolution_m:.1f} m</div>
+  <div><strong>Valid Area</strong><br>{rec.valid_area_km2:.4f} km²</div>
+  <div><strong>Model Run</strong><br>{html.escape(rec.model_run_name)}</div>
+  <div><strong>Checkpoint SHA-256</strong><br><code>{html.escape((rec.checkpoint_sha256 or '')[:16])}…</code></div>
+</div>
+<h2>Class Area Distribution (km² &amp; % Valid Area)</h2>
+<table><thead><tr><th>Class</th><th style="text-align:right">Area (km²)</th><th style="text-align:right">Valid Share</th><th>Distribution</th></tr></thead>
+<tbody>{rows_html}</tbody></table>
+<h2>Methodology &amp; Provenance</h2>
+<p style="font-size:13px">Windowed Sentinel-2 L1C 13-band acquisition (B01–B12) with PB04.00+ radiometric offset harmonization, training-derived per-band z-score normalization, and 256×256 tiled inference using the locked DFC2020 MS13 U-Net (4,321,512 trainable parameters; 58.01% validation mIoU).</p>
+<div class="warn"><strong>Scientific Limitations:</strong> {html.escape(rec.prediction_disclaimer)}</div>
+</body></html>"""
+
+
+@router.post("/reports/{analysis_id}/share", status_code=201)
+def create_report_share_link(
+    analysis_id: str,
+    auth: tuple[UserORM, UserSessionORM] = Depends(require_csrf),
+) -> dict[str, Any]:
+    """Create a revocable, expiring read-only share link for an owned report."""
+    user, _ = auth
+    try:
+        rec = get_analysis_record(analysis_id, viewer_user_id=user.user_id)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    if rec is None:
+        raise HTTPException(status_code=404, detail="Analysis record not found.")
+
+    token = f"shr_{secrets.token_urlsafe(24)}"
+    expires = datetime.now(timezone.utc) + timedelta(days=7)
+    with db_session() as s:
+        s.add(
+            ReportShareTokenORM(
+                token=token,
+                analysis_id=analysis_id,
+                owner_user_id=user.user_id,
+                revoked=False,
+                expires_at=expires,
+            )
+        )
+    return {
+        "share_token": token,
+        "share_url": f"/api/v1/reports/shared/{token}",
+        "expires_at": expires.isoformat(),
+    }
+
+
+@router.delete("/reports/{analysis_id}/share")
+def revoke_report_share_links(
+    analysis_id: str,
+    auth: tuple[UserORM, UserSessionORM] = Depends(require_csrf),
+) -> dict[str, Any]:
+    """Revoke all active share tokens for an owned report."""
+    user, _ = auth
+    with db_session() as s:
+        rows = (
+            s.query(ReportShareTokenORM)
+            .filter(
+                ReportShareTokenORM.analysis_id == analysis_id,
+                ReportShareTokenORM.owner_user_id == user.user_id,
+                ReportShareTokenORM.revoked == False,  # noqa: E712
+            )
+            .all()
+        )
+        for r in rows:
+            r.revoked = True
+        return {"revoked_count": len(rows), "analysis_id": analysis_id}
+
+
+@router.get("/reports/shared/{token}")
+def view_shared_report(token: str) -> Response:
+    """View a read-only HTML report using an unrevoked, unexpired share token."""
+    with db_session() as s:
+        row = s.get(ReportShareTokenORM, token)
+        if row is None or row.revoked:
+            raise HTTPException(status_code=404, detail="Shared report link is invalid or revoked.")
+        exp = row.expires_at
+        if exp.tzinfo is None:
+            exp = exp.replace(tzinfo=timezone.utc)
+        if exp < datetime.now(timezone.utc):
+            raise HTTPException(status_code=410, detail="Shared report link has expired.")
+        analysis_id = row.analysis_id
+        owner_id = row.owner_user_id
+
+    rec = get_analysis_record(analysis_id, viewer_user_id=owner_id)
+    if rec is None:
+        raise HTTPException(status_code=404, detail="Analysis record not found.")
+    return Response(content=_render_html_report(rec), media_type="text/html; charset=utf-8")

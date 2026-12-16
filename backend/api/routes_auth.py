@@ -12,6 +12,7 @@ from backend.db.database import db_session
 from backend.db.models import UserORM, UserSessionORM
 from backend.services.repository import claim_anonymous_analyses
 from backend.services.auth_service import (
+    _hash_token,
     authenticate_user,
     clear_auth_cookies,
     create_user_account,
@@ -101,12 +102,19 @@ def login(
 @router.post("/claim-work")
 def claim_anonymous_work(
     body: ClaimWorkRequest,
+    satquery_anon_sid: str | None = Cookie(default=None),
     auth: tuple[UserORM, UserSessionORM] = Depends(require_authenticated_user),
     _: None = Depends(require_csrf),
 ) -> dict[str, Any]:
-    """Transfer eligible anonymous analyses to the authenticated user's account."""
+    """Transfer eligible anonymous analyses created by this browser's anonymous session."""
+    if not satquery_anon_sid:
+        raise HTTPException(
+            status_code=403,
+            detail="Anonymous session cookie required to claim anonymous work.",
+        )
     user, _ = auth
-    claimed_count = claim_anonymous_analyses(body.analysis_ids, user.user_id)
+    anon_hash = _hash_token(satquery_anon_sid)
+    claimed_count = claim_anonymous_analyses(body.analysis_ids, user.user_id, anon_hash)
     return {"claimed_count": claimed_count}
 
 

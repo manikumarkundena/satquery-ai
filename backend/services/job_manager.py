@@ -12,6 +12,7 @@ import time
 import uuid
 
 from backend.core.config import Settings, get_settings
+from backend.db.database import db_session
 from backend.db.models import AsyncJobORM
 from backend.schemas.analysis import AnalysisRunRequest
 from backend.schemas.intelligence import SpectralIndexRequest, TemporalCompareRequest
@@ -62,20 +63,45 @@ class JobManager:
                 recovered,
             )
 
-    def list_jobs(self, limit: int = 25) -> list[AnalysisJobRecord]:
-        return list_job_records(limit=limit)
+    def list_jobs(
+        self, limit: int = 25, viewer_user_id: str | None = None
+    ) -> list[AnalysisJobRecord]:
+        if viewer_user_id is None:
+            return [r for r in list_job_records(limit=limit) if getattr(r, "owner_user_id", None) is None]
+        with db_session() as s:
+            rows = (
+                s.query(AsyncJobORM)
+                .filter(
+                    (AsyncJobORM.owner_user_id.is_(None))
+                    | (AsyncJobORM.owner_user_id == viewer_user_id)
+                )
+                .order_by(AsyncJobORM.created_at.desc())
+                .limit(limit)
+                .all()
+            )
+            return [get_job_record(r.job_id) for r in rows if get_job_record(r.job_id) is not None]
 
-    def get_job(self, job_id: str) -> AnalysisJobRecord | None:
+    def get_job(
+        self, job_id: str, viewer_user_id: str | None = None
+    ) -> AnalysisJobRecord | None:
+        with db_session() as s:
+            row = s.get(AsyncJobORM, job_id)
+            if row is None:
+                return None
+            if row.owner_user_id is not None and row.owner_user_id != viewer_user_id:
+                raise PermissionError("You do not have permission to access this job.")
         return get_job_record(job_id)
 
-    def cancel_job(self, job_id: str) -> AnalysisJobRecord | None:
+    def cancel_job(
+        self, job_id: str, viewer_user_id: str | None = None
+    ) -> AnalysisJobRecord | None:
+        existing = self.get_job(job_id, viewer_user_id=viewer_user_id)
+        if existing is None:
+            return None
         with self._lock:
             ev = self._cancel_events.get(job_id)
             if ev is not None:
                 ev.set()
-        existing = get_job_record(job_id)
-        if existing is None:
-            return None
         if existing.status in ("completed", "failed", "cancelled", "timed_out"):
             return existing
         return update_job_fields(
@@ -86,10 +112,64 @@ class JobManager:
             finished_at=datetime.now(timezone.utc),
         )
 
+    def retry_job(
+        self,
+        job_id: str,
+        stac_client: STACClient,
+        viewer_user_id: str | None = None,
+    ) -> AnalysisJobRecord | None:
+        with db_session() as s:
+            row = s.get(AsyncJobORM, job_id)
+            if row is None:
+                return None
+            if row.owner_user_id is not None and row.owner_user_id != viewer_user_id:
+                raise PermissionError("You do not have permission to retry this job.")
+            if row.status not in ("failed", "cancelled", "timed_out"):
+                raise ValueError(f"Only failed/cancelled/timed_out jobs can be retried (status={row.status}).")
+            if (row.retry_count or 0) >= 3:
+                raise ValueError("Maximum retry limit (3) reached for this job.")
+            payload_json = row.request_payload_json
+            owner_id = row.owner_user_id
+            new_retries = (row.retry_count or 0) + 1
+            row.status = "queued"
+            row.progress_pct = 0
+            row.stage_message = f"Queued for retry #{new_retries}"
+            row.cancel_requested = False
+            row.error_code = None
+            row.error_message = None
+            row.finished_at = None
+            row.retry_count = new_retries
+
+        req = AnalysisJobRequest.model_validate_json(payload_json)
+        cancel_event = threading.Event()
+        with self._lock:
+            self._cancel_events[job_id] = cancel_event
+        self._executor.submit(self._execute_job, job_id, req, cancel_event)
+        return self.get_job(job_id, viewer_user_id=owner_id)
+
     def submit_job(
-        self, request: AnalysisJobRequest, stac_client: STACClient
+        self,
+        request: AnalysisJobRequest,
+        stac_client: STACClient,
+        *,
+        owner_user_id: str | None = None,
+        idempotency_key: str | None = None,
     ) -> AnalysisJobRecord:
         """Validate AOI, check compatibility, persist queued job, and dispatch asynchronously."""
+        if idempotency_key:
+            with db_session() as s:
+                dup = (
+                    s.query(AsyncJobORM)
+                    .filter(
+                        AsyncJobORM.idempotency_key == idempotency_key,
+                        AsyncJobORM.owner_user_id == owner_user_id,
+                    )
+                    .first()
+                )
+                if dup is not None:
+                    existing = get_job_record(dup.job_id)
+                    if existing is not None:
+                        return existing
         validate_aoi_geometry(
             request.aoi,
             min_area_km2=self.settings.aoi_min_area_km2,
@@ -114,6 +194,8 @@ class JobManager:
                     error_message=" | ".join(scene.compatibility.blockers),
                     created_at=now,
                     finished_at=now,
+                    owner_user_id=owner_user_id,
+                    idempotency_key=idempotency_key,
                 )
                 rec = upsert_job_record(row)
                 return rec.model_copy(update={"blockers": list(scene.compatibility.blockers)})
@@ -128,6 +210,8 @@ class JobManager:
             stage_message="Queued for background execution",
             request_payload_json=request.model_dump_json(),
             created_at=now,
+            owner_user_id=owner_user_id,
+            idempotency_key=idempotency_key,
         )
         record = upsert_job_record(row)
 

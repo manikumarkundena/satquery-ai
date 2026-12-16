@@ -57,6 +57,9 @@ class AnalysisRecordORM(Base):
     owner_user_id: Mapped[str | None] = mapped_column(
         String(32), nullable=True, index=True
     )
+    anon_session_hash: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, index=True
+    )
 
 
 class SpectralIndexRecordORM(Base):
@@ -211,6 +214,13 @@ class AsyncJobORM(Base):
     result_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    owner_user_id: Mapped[str | None] = mapped_column(
+        String(32), nullable=True, index=True
+    )
+    idempotency_key: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, index=True
+    )
+    retry_count: Mapped[int] = mapped_column(Integer, default=0)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, index=True
@@ -270,9 +280,29 @@ class SavedRegionORM(Base):
     area_km2: Mapped[float] = mapped_column(Float)
     centroid_json: Mapped[str] = mapped_column(String(64))
     notes: Mapped[str] = mapped_column(Text, default="")
+    monitoring_paused: Mapped[bool] = mapped_column(Boolean, default=False)
+    last_checked_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    last_scene_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, index=True
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=_utcnow, index=True
+    )
+
+
+class ReportShareTokenORM(Base):
+    """Revocable, expiring read-only share token for an analytical report."""
+
+    __tablename__ = "report_share_tokens"
+
+    token: Mapped[str] = mapped_column(String(64), primary_key=True)
+    analysis_id: Mapped[str] = mapped_column(String(32), index=True)
+    owner_user_id: Mapped[str] = mapped_column(String(32), index=True)
+    revoked: Mapped[bool] = mapped_column(Boolean, default=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=_utcnow
     )

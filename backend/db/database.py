@@ -8,7 +8,7 @@ import logging
 from pathlib import Path
 from typing import Iterator
 
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from backend.core.config import Settings, get_settings
@@ -42,13 +42,27 @@ def create_db_engine(database_url: str | None = None) -> Engine:
 
 @lru_cache(maxsize=1)
 def get_engine() -> Engine:
-    url = resolve_database_url()
+    cfg = get_settings()
+    url = resolve_database_url(cfg)
     engine = create_db_engine(url)
-    # Import ORM models and apply idempotent versioned schema migrations
     import backend.db.models  # noqa: F401
-    from backend.db.migrations import run_migrations
-
-    run_migrations(engine)
+    if cfg.environment == "production":
+        insp = inspect(engine)
+        if not insp.has_table("alembic_version"):
+            raise RuntimeError(
+                "Production database is not migrated (missing alembic_version). "
+                "Run 'alembic upgrade head' before starting."
+            )
+        with engine.connect() as conn:
+            ver = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one_or_none()
+            if not ver:
+                raise RuntimeError(
+                    "Production database has an empty alembic_version table. "
+                    "Run 'alembic upgrade head' before starting."
+                )
+    else:
+        from backend.db.migrations import run_migrations
+        run_migrations(engine)
     backend_kind = "PostgreSQL" if url.startswith("postgresql") else "SQLite (SQLAlchemy)"
     logger.info("Initialized persistent database (%s)", backend_kind)
     return engine

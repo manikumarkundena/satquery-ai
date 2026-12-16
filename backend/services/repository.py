@@ -97,6 +97,7 @@ def save_analysis_record(
     result: AnalysisRunResponse,
     aoi_geojson: dict[str, Any],
     owner_user_id: str | None = None,
+    anon_session_hash: str | None = None,
 ) -> AnalysisRunResponse:
     """Persist a completed segmentation analysis record."""
     aoi_hash = compute_aoi_hash(aoi_geojson)
@@ -143,6 +144,7 @@ def save_analysis_record(
         tensor_diagnostics_json=result.tensor_diagnostics.model_dump_json(),
         created_at=now,
         owner_user_id=owner_user_id,
+        anon_session_hash=anon_session_hash,
     )
     with db_session() as session:
         session.merge(row)
@@ -172,10 +174,12 @@ def get_analysis_record(
         return _orm_to_analysis_response(row, reused=False)
 
 
-def claim_anonymous_analyses(analysis_ids: list[str], user_id: str) -> int:
-    """Transfer eligible anonymous analyses (owner_user_id IS NULL) to an authenticated user."""
+def claim_anonymous_analyses(
+    analysis_ids: list[str], user_id: str, anon_session_hash: str | None = None
+) -> int:
+    """Transfer eligible anonymous analyses created by the same anonymous session."""
     clean_ids = [aid.strip() for aid in analysis_ids if aid and aid.strip()][:50]
-    if not clean_ids:
+    if not clean_ids or not anon_session_hash:
         return 0
     with db_session() as session:
         rows = (
@@ -183,11 +187,13 @@ def claim_anonymous_analyses(analysis_ids: list[str], user_id: str) -> int:
             .filter(
                 AnalysisRecordORM.analysis_id.in_(clean_ids),
                 AnalysisRecordORM.owner_user_id.is_(None),
+                AnalysisRecordORM.anon_session_hash == anon_session_hash,
             )
             .all()
         )
         for row in rows:
             row.owner_user_id = user_id
+            row.anon_session_hash = None
         return len(rows)
 
 

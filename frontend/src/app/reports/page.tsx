@@ -1,10 +1,11 @@
 "use client";
 
-import { Compass, Download, FileText, Printer, ShieldAlert } from "lucide-react";
+import { Compass, Download, FileText, Link2, Printer, ShieldAlert, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { SatQueryLogo } from "@/components/SatQueryLogo";
 import { fetchAnalysisById } from "@/lib/api";
+import { createReportShareLink, revokeReportShareLinks } from "@/lib/authApi";
 import type { AnalysisHistoryItem, AnalysisRunResponse } from "@/types/geospatial";
 
 export default function ReportsPage() {
@@ -12,6 +13,8 @@ export default function ReportsPage() {
   const [selected, setSelected] = useState<AnalysisRunResponse | null>(null);
   const [loadingList, setLoadingList] = useState(true);
   const [loadingDetail, setLoadingDetail] = useState(false);
+  const [shareUrl, setShareUrl] = useState<string | null>(null);
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   const loadDetail = async (analysisId: string) => {
     setLoadingDetail(true);
@@ -227,8 +230,59 @@ export default function ReportsPage() {
                       <Download className="w-3.5 h-3.5 text-[#8BD8F7]" />
                       <span>GeoTIFF</span>
                     </a>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setShareNote(null);
+                        try {
+                          const res = await createReportShareLink(selected.analysis_id);
+                          setShareUrl(res.share_url);
+                          setShareNote(`Share link created (expires ${res.expires_at.slice(0, 10)})`);
+                        } catch (e) {
+                          setShareNote(e instanceof Error ? e.message : "Sign in to create share links.");
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#263543] bg-[#05080E] hover:border-[#8BD8F7]/60 text-xs cursor-pointer"
+                    >
+                      <Link2 className="w-3.5 h-3.5 text-[#69D6A4]" />
+                      <span>Share</span>
+                    </button>
+                    {shareUrl && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await revokeReportShareLinks(selected.analysis_id);
+                            setShareUrl(null);
+                            setShareNote("All active share links revoked.");
+                          } catch (e) {
+                            setShareNote(e instanceof Error ? e.message : "Failed to revoke links.");
+                          }
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E6B86A]/40 bg-[#05080E] text-xs text-[#E6B86A] cursor-pointer"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        <span>Revoke</span>
+                      </button>
+                    )}
                   </div>
                 </div>
+
+                {(shareUrl || shareNote) && (
+                  <div className="rounded-xl border border-[#263543] bg-[#05080E]/80 px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 print:hidden">
+                    <span className="text-[#A1B3C5]">{shareNote}</span>
+                    {shareUrl && (
+                      <a
+                        href={shareUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-mono text-[11px] text-[#8BD8F7] hover:underline break-all"
+                      >
+                        {shareUrl}
+                      </a>
+                    )}
+                  </div>
+                )}
 
                 {/* Provenance Metadata Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">

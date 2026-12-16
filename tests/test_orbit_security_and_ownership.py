@@ -14,9 +14,15 @@ from fastapi.testclient import TestClient
 from backend.db.database import db_session
 from backend.db.models import AnalysisRecordORM, UserORM
 from backend.main import app
+from backend.services.auth_service import _hash_token
 
 
-def _seed_analysis(analysis_id: str, owner_user_id: str | None) -> None:
+def _seed_analysis(
+    analysis_id: str,
+    owner_user_id: str | None,
+    anon_session_hash: str | None = None,
+    scene_id: str | None = None,
+) -> None:
     aoi = {
         "type": "Polygon",
         "coordinates": [
@@ -50,7 +56,7 @@ def _seed_analysis(analysis_id: str, owner_user_id: str | None) -> None:
                     "centroid": [11.56, 48.14],
                     "vertex_count": 5,
                 }),
-                scene_id=f"S2A_MSIL1C_{analysis_id}",
+                scene_id=scene_id or f"S2A_MSIL1C_{analysis_id}",
                 acquisition_date="2025-07-01T10:30:00Z",
                 collection="sentinel-2-l1c",
                 processing_level="L1C",
@@ -94,6 +100,7 @@ def _seed_analysis(analysis_id: str, owner_user_id: str | None) -> None:
                 }),
                 created_at=datetime.now(timezone.utc),
                 owner_user_id=owner_user_id,
+                anon_session_hash=anon_session_hash,
             )
         )
 
@@ -122,10 +129,41 @@ def test_private_analysis_ownership_claim_and_html_export():
     r2 = c2.post("/api/v1/auth/register", json={"email": email2, "display_name": "U2", "password": "StrongPassword123!"})
     assert r2.status_code == 201
 
-    # Seed anonymous analysis, then claim it as User 1
-    _seed_analysis(anl_id, owner_user_id=None)
+    # Seed anonymous analysis bound to anon_sid_a
+    anon_sid_a = "anon_session_token_a_12345"
+    _seed_analysis(
+        anl_id,
+        owner_user_id=None,
+        anon_session_hash=_hash_token(anon_sid_a),
+        scene_id="S2A_MSIL1C_<script>alert(1)</script>",
+    )
     try:
-        # CSRF required on claim-work
+        # Unauthenticated telemetry summary is rejected (401)
+        assert anon.get("/api/v1/telemetry/summary").status_code == 401
+
+        # Missing anon cookie rejected (403)
+        assert (
+            c1.post(
+                "/api/v1/auth/claim-work",
+                json={"analysis_ids": [anl_id]},
+                headers={"X-CSRF-Token": csrf1},
+            ).status_code
+            == 403
+        )
+
+        # Cross-session claim by c2 with wrong anon cookie returns 0 claimed
+        c2.cookies.set("satquery_anon_sid", "wrong_session_token_b")
+        csrf2 = r2.json()["csrf_token"]
+        r_cross = c2.post(
+            "/api/v1/auth/claim-work",
+            json={"analysis_ids": [anl_id]},
+            headers={"X-CSRF-Token": csrf2},
+        )
+        assert r_cross.status_code == 200
+        assert r_cross.json()["claimed_count"] == 0
+
+        # Legitimate session claim by c1 with anon_sid_a succeeds
+        c1.cookies.set("satquery_anon_sid", anon_sid_a)
         assert c1.post("/api/v1/auth/claim-work", json={"analysis_ids": [anl_id]}).status_code == 403
         r_claim = c1.post(
             "/api/v1/auth/claim-work",
@@ -135,11 +173,23 @@ def test_private_analysis_ownership_claim_and_html_export():
         assert r_claim.status_code == 200
         assert r_claim.json()["claimed_count"] == 1
 
-        # Owner (User 1) can access analysis, HTML report, and history
+        # Replay claim attempt returns 0
+        r_replay = c1.post(
+            "/api/v1/auth/claim-work",
+            json={"analysis_ids": [anl_id]},
+            headers={"X-CSRF-Token": csrf1},
+        )
+        assert r_replay.status_code == 200
+        assert r_replay.json()["claimed_count"] == 0
+
+        # Owner (User 1) can access analysis, HTML report (XSS escaped!), and telemetry summary
         assert c1.get(f"/api/v1/analysis/{anl_id}").status_code == 200
+        assert c1.get("/api/v1/telemetry/summary").status_code == 200
         r_html = c1.get(f"/api/v1/reports/{anl_id}/export?format=html")
         assert r_html.status_code == 200
         assert "Reproducible Land-Cover Report" in r_html.text
+        assert "<script>alert(1)</script>" not in r_html.text
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in r_html.text
 
         # User 2 and Anonymous CANNOT access User 1's private analysis, report, or artifacts
         assert c2.get(f"/api/v1/analysis/{anl_id}").status_code == 403

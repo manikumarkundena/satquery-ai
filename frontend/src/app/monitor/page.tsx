@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { SatQueryLogo } from "@/components/SatQueryLogo";
 import { searchScenes } from "@/lib/api";
 import { trackOrbitEvent } from "@/lib/analytics";
-import { fetchSavedRegions, type SavedRegion } from "@/lib/authApi";
+import { fetchSavedRegions, recordRegionMonitorCheck, toggleRegionMonitoring, type SavedRegion } from "@/lib/authApi";
 
 interface TimelineEvent {
   id: string;
@@ -49,9 +49,19 @@ export default function MonitorPage() {
       } else {
         const latest = res.scenes[0];
         const cloudTxt = latest.cloud_cover !== null ? `${latest.cloud_cover.toFixed(1)}%` : "n/a";
+        let dedupTxt = "";
+        try {
+          const rec = await recordRegionMonitorCheck(reg.region_id, latest.scene_id);
+          setRegions((prev) =>
+            prev.map((r) => (r.region_id === reg.region_id ? rec : r))
+          );
+          dedupTxt = rec.is_new_observation ? " · NEW" : " · unchanged";
+        } catch {
+          // Ignore if anonymous
+        }
         setRegionChecks((p) => ({
           ...p,
-          [reg.region_id]: `Latest: ${latest.acquisition_date.slice(0, 10)} (${cloudTxt} cloud, ${res.scenes.length} found)`,
+          [reg.region_id]: `Latest: ${latest.acquisition_date.slice(0, 10)} (${cloudTxt} cloud${dedupTxt})`,
         }));
       }
     } catch {
@@ -210,7 +220,23 @@ export default function MonitorPage() {
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      disabled={checkingId === reg.region_id}
+                      onClick={async () => {
+                        try {
+                          const updated = await toggleRegionMonitoring(reg.region_id);
+                          setRegions((prev) =>
+                            prev.map((r) => (r.region_id === reg.region_id ? updated : r))
+                          );
+                        } catch {
+                          // Ignore
+                        }
+                      }}
+                      className="inline-flex items-center justify-center py-2 px-2.5 rounded-lg border border-[#263543] hover:border-[#8BD8F7]/60 text-[11px] text-[#A1B3C5] hover:text-[#EAF2F8] cursor-pointer"
+                    >
+                      {reg.monitoring_paused ? "Resume" : "Pause"}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={checkingId === reg.region_id || Boolean(reg.monitoring_paused)}
                       onClick={() => void handleManualCheck(reg)}
                       className="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-[#263543] hover:border-[#8BD8F7]/60 text-xs text-[#A1B3C5] hover:text-[#EAF2F8] cursor-pointer disabled:opacity-50"
                     >

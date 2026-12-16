@@ -20,7 +20,7 @@ depends_on = None
 
 def upgrade() -> None:
     bind: Connection = op.get_bind()
-    run_migrations(bind.engine)
+    run_migrations(bind)
 
 
 def downgrade() -> None:
